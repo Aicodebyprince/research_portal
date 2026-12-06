@@ -36,10 +36,15 @@ export async function resolveGeo(ip: string | null): Promise<GeoResult> {
   if (["127.0.0.1", "::1", "localhost"].includes(ip)) return base;
 
   try {
+    // Hard 1.8s timeout — geo is enrichment only and must never block the
+    // participant's thank-you screen (previously could hang indefinitely).
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 1800);
     const res = await fetch(
       `http://ip-api.com/json/${encodeURIComponent(ip)}?fields=status,country,regionName,city`,
-      { cache: "no-store" }
+      { cache: "no-store", signal: controller.signal }
     );
+    clearTimeout(timeout);
     if (!res.ok) return base;
     const data = await res.json();
     if (data.status !== "success") return base;

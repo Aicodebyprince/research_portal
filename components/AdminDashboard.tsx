@@ -87,6 +87,9 @@ export default function AdminDashboard() {
       if (recentRes.ok) {
         const recentData = await recentRes.json();
         setRecent(recentData.registrations ?? []);
+      } else {
+        // Never keep a stale list silently — surface it.
+        setError(`Recent list failed to load (HTTP ${recentRes.status}). Stats may still be fresh.`);
       }
       window.localStorage.setItem(TOKEN_STORAGE_KEY, t);
     } catch (err) {
@@ -104,6 +107,13 @@ export default function AdminDashboard() {
       load(saved);
     }
   }, [load]);
+
+  // Auto-refresh every 15s so new registrations appear without manual reload.
+  useEffect(() => {
+    if (!token) return;
+    const t = setInterval(() => load(token), 15000);
+    return () => clearInterval(t);
+  }, [token, load]);
 
   async function changeLabel(id: string, label: string) {
     setSavingId(id);
@@ -250,7 +260,14 @@ export default function AdminDashboard() {
           </div>
 
           <div className="card rounded-2xl p-5">
-            <p className="mb-1 text-sm font-bold text-slate-900">Recent registrations — set the research label</p>
+            <p className="mb-1 text-sm font-bold text-slate-900">
+              Recent registrations — set the research label
+              {stats && (
+                <span className="ml-2 text-xs font-medium text-slate-400">
+                  (showing {recent.length} of {stats.totalRegistrations})
+                </span>
+              )}
+            </p>
             <p className="mb-4 text-xs text-slate-500">
               Label each row as GENUINE / BOT / DUPLICATE / SUSPICIOUS. Labelled data is what the model validation uses. Changes save immediately.
             </p>
