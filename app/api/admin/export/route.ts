@@ -113,11 +113,12 @@ export async function GET(req: NextRequest) {
     XLSX.utils.book_append_sheet(wb, sws, "Summary");
 
     const buffer = XLSX.write(wb, { type: "buffer", bookType: "xlsx" }) as Buffer;
-    // Unique filename per download (with time) — prevents opening a stale
-    // same-name file from Downloads and thinking new rows are missing.
+    // Unique filename per download (time + exact row count) — prevents opening
+    // a stale same-name file and makes the row count verifiable at a glance.
     const now = new Date();
     const stamp = now.toISOString().slice(0, 10).replaceAll("-", "")
-      + "_" + now.toISOString().slice(11, 19).replaceAll(":", "");
+      + "_" + now.toISOString().slice(11, 19).replaceAll(":", "")
+      + `_${registrations.length}rows`;
     const bytes = new Uint8Array(buffer);
 
     return new NextResponse(bytes, {

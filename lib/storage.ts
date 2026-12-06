@@ -246,13 +246,24 @@ export async function getAllRegistrations(
   limit = 5000
 ): Promise<RegistrationRecord[]> {
   const sb = getSupabase();
-  const { data, error } = await sb
-    .from("registrations")
-    .select("*")
-    .order("registered_at", { ascending: false })
-    .limit(limit);
-  if (error) throw error;
-  return (data ?? []).map((r) => rowToRecord(r as Row));
+  // Paginated fetch (1000 rows/page) so a server-side per-request row cap can
+  // never silently truncate the dataset. Stable order: newest first.
+  const PAGE = 1000;
+  const rows: RegistrationRecord[] = [];
+  for (let from = 0; from < limit; from += PAGE) {
+    const to = Math.min(from + PAGE - 1, limit - 1);
+    const { data, error } = await sb
+      .from("registrations")
+      .select("*")
+      .order("registered_at", { ascending: false })
+      .order("id", { ascending: true })
+      .range(from, to);
+    if (error) throw error;
+    const page = (data ?? []).map((r) => rowToRecord(r as Row));
+    rows.push(...page);
+    if (page.length < to - from + 1) break; // last page
+  }
+  return rows;
 }
 
 /** Get the most recent registrations (admin table). */

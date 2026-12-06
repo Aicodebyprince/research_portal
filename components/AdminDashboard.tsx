@@ -70,6 +70,7 @@ export default function AdminDashboard() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [savingId, setSavingId] = useState<string | null>(null);
+  const [exportBust, setExportBust] = useState(0); // cache-bust for Excel link
 
   const load = useCallback(async (t: string) => {
     setLoading(true);
@@ -91,6 +92,7 @@ export default function AdminDashboard() {
         // Never keep a stale list silently — surface it.
         setError(`Recent list failed to load (HTTP ${recentRes.status}). Stats may still be fresh.`);
       }
+      setExportBust(Date.now());
       window.localStorage.setItem(TOKEN_STORAGE_KEY, t);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load stats.");
@@ -191,7 +193,7 @@ export default function AdminDashboard() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <a href={`/api/admin/export?token=${encodeURIComponent(token)}`} className="btn-primary-blue text-sm">
+          <a href={`/api/admin/export?token=${encodeURIComponent(token)}&_=${exportBust}`} className="btn-primary-blue text-sm">
             ↓ Download Excel (.xlsx)
           </a>
           <button onClick={() => load(token)} className="btn-quiet text-sm">
@@ -268,6 +270,11 @@ export default function AdminDashboard() {
                 </span>
               )}
             </p>
+            {stats && recent.length < stats.totalRegistrations && (
+              <p className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800">
+                Only {recent.length} of {stats.totalRegistrations} rows loaded — the list refreshes automatically every 15 seconds. If this persists, press Refresh.
+              </p>
+            )}
             <p className="mb-4 text-xs text-slate-500">
               Label each row as GENUINE / BOT / DUPLICATE / SUSPICIOUS. Labelled data is what the model validation uses. Changes save immediately.
             </p>
