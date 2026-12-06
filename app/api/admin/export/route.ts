@@ -113,7 +113,11 @@ export async function GET(req: NextRequest) {
     XLSX.utils.book_append_sheet(wb, sws, "Summary");
 
     const buffer = XLSX.write(wb, { type: "buffer", bookType: "xlsx" }) as Buffer;
-    const date = new Date().toISOString().slice(0, 10);
+    // Unique filename per download (with time) — prevents opening a stale
+    // same-name file from Downloads and thinking new rows are missing.
+    const now = new Date();
+    const stamp = now.toISOString().slice(0, 10).replaceAll("-", "")
+      + "_" + now.toISOString().slice(11, 19).replaceAll(":", "");
     const bytes = new Uint8Array(buffer);
 
     return new NextResponse(bytes, {
@@ -121,7 +125,7 @@ export async function GET(req: NextRequest) {
       headers: {
         "Content-Type":
           "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        "Content-Disposition": `attachment; filename="regtrust_registrations_${date}.xlsx"`,
+        "Content-Disposition": `attachment; filename="regtrust_registrations_${stamp}.xlsx"`,
         "Cache-Control": "no-store",
       },
     });
