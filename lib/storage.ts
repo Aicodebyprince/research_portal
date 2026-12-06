@@ -286,6 +286,17 @@ export async function setLabel(
   if (error) throw error;
 }
 
+/** Delete one registration. Returns true if a row was actually deleted. */
+export async function deleteRegistration(id: string): Promise<boolean> {
+  const sb = getSupabase();
+  const { error, count } = await sb
+    .from("registrations")
+    .delete({ count: "exact" })
+    .eq("id", id);
+  if (error) throw error;
+  return (count ?? 0) > 0;
+}
+
 function distribution(
   all: RegistrationRecord[],
   pick: (r: RegistrationRecord) => string | null

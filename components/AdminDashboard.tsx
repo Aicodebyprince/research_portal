@@ -70,6 +70,7 @@ export default function AdminDashboard() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [savingId, setSavingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [exportBust, setExportBust] = useState(0); // cache-bust for Excel link
 
   const load = useCallback(async (t: string) => {
@@ -116,6 +117,28 @@ export default function AdminDashboard() {
     const t = setInterval(() => load(token), 15000);
     return () => clearInterval(t);
   }, [token, load]);
+
+  async function deleteRegistrationRow(row: RecentRow) {
+    const ok = window.confirm(
+      `Delete this registration?\n\n${row.fullName} (${row.emailDomain ?? ""})\nID: ${row.id}\n\nThis cannot be undone.`
+    );
+    if (!ok) return;
+    setDeletingId(row.id);
+    try {
+      const res = await fetch("/api/admin/registrations", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json", "x-admin-token": token },
+        body: JSON.stringify({ id: row.id }),
+      });
+      if (!res.ok) throw new Error("Failed to delete");
+      setRecent((rows) => rows.filter((r) => r.id !== row.id));
+      load(token); // refresh stats (totals drop by one)
+    } catch {
+      setError("Could not delete that registration. Please try again.");
+    } finally {
+      setDeletingId(null);
+    }
+  }
 
   async function changeLabel(id: string, label: string) {
     setSavingId(id);
@@ -289,7 +312,8 @@ export default function AdminDashboard() {
                     <th className="py-2 pr-3">Typing</th>
                     <th className="py-2 pr-3">Browser</th>
                     <th className="py-2 pr-3">Country</th>
-                    <th className="py-2">Label</th>
+                    <th className="py-2 pr-3">Label</th>
+                    <th className="py-2 text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -324,11 +348,20 @@ export default function AdminDashboard() {
                           ))}
                         </select>
                       </td>
+                      <td className="py-2.5 text-right">
+                        <button
+                          onClick={() => deleteRegistrationRow(r)}
+                          disabled={deletingId === r.id || savingId === r.id}
+                          className="btn-quiet !border-red-200 !bg-red-50 !px-2.5 !py-1.5 !text-xs !text-red-700 hover:!bg-red-100 disabled:opacity-50"
+                        >
+                          {deletingId === r.id ? "Deleting…" : "Delete"}
+                        </button>
+                      </td>
                     </tr>
                   ))}
                   {recent.length === 0 && (
                     <tr>
-                      <td colSpan={8} className="py-8 text-center text-sm text-slate-400">
+                      <td colSpan={9} className="py-8 text-center text-sm text-slate-400">
                         No registrations yet. Share the public link to start collecting.
                       </td>
                     </tr>
