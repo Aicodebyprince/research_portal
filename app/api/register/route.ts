@@ -2,7 +2,25 @@ import { NextRequest, NextResponse } from "next/server";
 import { registrationSchema } from "@/lib/validation";
 import { extractClientIp, resolveGeo } from "@/lib/geo";
 import { hashIp, emailDomain, isDisposableEmail } from "@/lib/privacy";
-import { saveRegistration, type RegistrationRecord } from "@/lib/storage";
+import {
+  saveRegistration,
+  type Label,
+  type RegistrationRecord,
+} from "@/lib/storage";
+
+/**
+ * Everyone who registers through the public link is a genuine participant by
+ * default — there is no task dropdown in the form. The researcher can
+ * re-label any row in /admin (BOT / DUPLICATE / SUSPICIOUS) when the captured
+ * signals show abuse, so no per-row work is needed for normal traffic.
+ */
+const DEFAULT_TASK = "genuine";
+const TASK_TO_LABEL: Record<string, Label> = {
+  genuine: "GENUINE_USER",
+  bot: "BOT_USER",
+  duplicate: "DUPLICATE_USER",
+  suspicious: "SUSPICIOUS_USER",
+};
 
 export const dynamic = "force-dynamic";
 
@@ -32,6 +50,9 @@ export async function POST(req: NextRequest) {
   const { fullName, email, consentGiven, studyTask, behavioral, device } =
     parsed.data;
 
+  const task = (studyTask ?? DEFAULT_TASK).toLowerCase();
+  const label: Label = TASK_TO_LABEL[task] ?? "GENUINE_USER";
+
   if (!consentGiven) {
     return NextResponse.json(
       { message: "Research consent is required to register" },
@@ -50,8 +71,9 @@ export async function POST(req: NextRequest) {
       emailDomain: emailDomain(email),
       isDisposableEmail: isDisposableEmail(email),
       consentGiven,
-      studyTask: studyTask ?? null,
-      label: null, // labelled later by the researcher in /admin
+      studyTask: task,
+      // Default label for public registrations; overridable in /admin.
+      label,
       registeredAt: new Date().toISOString(),
 
       typingSpeed: behavioral.typingSpeed,

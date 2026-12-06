@@ -354,7 +354,7 @@ export default function AdminDashboard() {
               </p>
             )}
             <p className="mb-4 text-xs text-slate-500">
-              Label each row as GENUINE / BOT / DUPLICATE / SUSPICIOUS. Labelled data is what the model validation uses. Changes save immediately.
+              Public registrations arrive labelled GENUINE_USER automatically. Change any row to BOT / DUPLICATE / SUSPICIOUS when the captured signals show abuse — the labels are what model validation uses, and changes save immediately.
             </p>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[720px] text-left text-sm">

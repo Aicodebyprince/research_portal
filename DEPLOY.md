@@ -95,9 +95,13 @@ npm run dev            # http://localhost:3000  (admin at /admin)
 ## What data is collected (and what is not)
 
 **Collected:** name, email (+ derived domain + disposable flag), consent,
-optional study task, typing rhythm (WPM, dwell, flight, hesitation,
+typing rhythm (WPM, dwell, flight, hesitation,
 backspaces, paste), mouse (distance, speed, clicks, scroll), session
 timing, device/browser/OS fingerprints, coarse geolocation (country/city).
+Every public registration is stored as `study_task = genuine` and
+`label = GENUINE_USER` by default — the form has no task dropdown, so the
+link can simply be circulated. The researcher re-labels any abusive row in
+`/admin`.
 
 **NOT collected/stored:** password (there is none), raw IP address
 (hashed only), precise location, any fraud decision — this portal only
