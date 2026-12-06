@@ -65,11 +65,20 @@ export default function RegistrationForm() {
 
   if (state === "success") {
     return (
-      <div className="rounded-2xl border border-green-200 bg-green-50 p-8 text-center">
-        <h2 className="text-lg font-semibold text-green-800">Thank you for participating</h2>
-        <p className="mt-2 text-sm text-green-700">
-          Your registration and the associated behavioral, device, and contextual data
-          have been recorded for this research study.
+      <div className="glass-strong rounded-3xl p-10 text-center">
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-400/15 text-3xl">
+          🎉
+        </div>
+        <h2 className="mt-5 text-2xl font-extrabold text-white">
+          Thank you for participating
+        </h2>
+        <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-slate-300">
+          Your registration and the associated behavioral, device, and contextual
+          data have been recorded for this research study.
+        </p>
+        <p className="mt-5 inline-flex items-center gap-2 rounded-full bg-emerald-400/10 px-3 py-1 text-xs font-semibold text-emerald-300">
+          <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse-glow" />
+          Contribution recorded
         </p>
       </div>
     );
@@ -78,96 +87,108 @@ export default function RegistrationForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-5 rounded-2xl border border-slate-200 bg-white p-8 shadow-sm"
+      className="glass-strong rounded-3xl p-6 sm:p-8"
       autoComplete="off"
     >
       <div>
-        <label htmlFor="fullName" className="block text-sm font-medium text-slate-700">
-          Full Name
-        </label>
-        <input
-          id="fullName"
-          name="fullName"
-          type="text"
-          required
-          value={fullName}
-          onChange={(e) => setFullName(e.target.value)}
-          className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
-          placeholder="Jane Doe"
-        />
-        {fieldErrors.fullName && (
-          <p className="mt-1 text-xs text-red-600">{fieldErrors.fullName}</p>
-        )}
+        <h2 className="text-xl font-extrabold text-white">Create your account</h2>
+        <p className="mt-1 text-xs text-slate-400">
+          Takes under a minute. Signals are captured automatically in the background.
+        </p>
       </div>
 
-      <div>
-        <label htmlFor="email" className="block text-sm font-medium text-slate-700">
-          Email
-        </label>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
-          placeholder="jane@example.com"
-        />
-        {fieldErrors.email && <p className="mt-1 text-xs text-red-600">{fieldErrors.email}</p>}
-      </div>
-
-      <div>
-        <label htmlFor="studyTask" className="block text-sm font-medium text-slate-700">
-          Study task <span className="font-normal text-slate-400">(optional — only if the researcher gave you one)</span>
-        </label>
-        <select
-          id="studyTask"
-          value={studyTask}
-          onChange={(e) => setStudyTask(e.target.value)}
-          className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
-        >
-          <option value="">No task — register normally</option>
-          <option value="genuine">Genuine — register normally</option>
-          <option value="duplicate">Duplicate — register a second account on this device</option>
-          <option value="suspicious">Suspicious — use a temporary email / unusual details</option>
-        </select>
-      </div>
-
-      <div className="flex items-start gap-3 rounded-lg bg-slate-50 p-3">
-        <input
-          id="consent"
-          type="checkbox"
-          checked={consentGiven}
-          onChange={(e) => setConsentGiven(e.target.checked)}
-          className="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
-        />
-        <label htmlFor="consent" className="text-sm text-slate-600">
-          I consent to having my registration behavior, device, and network context
-          data collected and used for MSc Computer Science research on registration
-          security and user behavior. I understand no fraud decisions are made from
-          this data.
-        </label>
-      </div>
-
-      {errorMessage && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-          {errorMessage}
+      <div className="mt-6 space-y-4">
+        <div>
+          <label htmlFor="fullName" className="block text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Full Name
+          </label>
+          <input
+            id="fullName"
+            name="fullName"
+            type="text"
+            required
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            className="field mt-1.5"
+            placeholder="Jane Doe"
+          />
+          {fieldErrors.fullName && (
+            <p className="mt-1 text-xs text-red-400">{fieldErrors.fullName}</p>
+          )}
         </div>
-      )}
 
-      <button
-        type="submit"
-        disabled={state === "submitting" || !consentGiven}
-        className="w-full rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        {state === "submitting" ? "Submitting..." : "Register"}
-      </button>
+        <div>
+          <label htmlFor="email" className="block text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Email
+          </label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="field mt-1.5"
+            placeholder="jane@example.com"
+          />
+          {fieldErrors.email && <p className="mt-1 text-xs text-red-400">{fieldErrors.email}</p>}
+        </div>
 
-      <p className="text-center text-xs text-slate-400">
-        Behavioral signals (typing rhythm, mouse movement, session timing) are captured
-        automatically in the background while you fill this form.
-      </p>
+        <div>
+          <label htmlFor="studyTask" className="block text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Study task{" "}
+            <span className="font-normal normal-case tracking-normal text-slate-500">
+              (optional — only if the researcher gave you one)
+            </span>
+          </label>
+          <select
+            id="studyTask"
+            value={studyTask}
+            onChange={(e) => setStudyTask(e.target.value)}
+            className="field mt-1.5"
+          >
+            <option value="">No task — register normally</option>
+            <option value="genuine">Genuine — register normally</option>
+            <option value="duplicate">Duplicate — register a second account on this device</option>
+            <option value="suspicious">Suspicious — use a temporary email / unusual details</option>
+          </select>
+        </div>
+
+        <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+          <input
+            id="consent"
+            type="checkbox"
+            checked={consentGiven}
+            onChange={(e) => setConsentGiven(e.target.checked)}
+            className="mt-0.5 h-4 w-4 shrink-0 rounded border-white/20 bg-transparent text-brand-500 accent-brand-500"
+          />
+          <span className="text-[13px] leading-relaxed text-slate-300">
+            I consent to having my registration behavior, device, and network context
+            data collected and used for MSc Computer Science research on registration
+            security and user behavior. I understand no fraud decisions are made from
+            this data.
+          </span>
+        </label>
+
+        {errorMessage && (
+          <div className="rounded-xl border border-red-400/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">
+            {errorMessage}
+          </div>
+        )}
+
+        <button
+          type="submit"
+          disabled={state === "submitting" || !consentGiven}
+          className="btn-primary"
+        >
+          {state === "submitting" ? "Submitting…" : "Register →"}
+        </button>
+
+        <p className="text-center text-[11px] leading-relaxed text-slate-500">
+          🔒 Typing rhythm, mouse movement &amp; session timing are captured
+          automatically in the background while you fill this form.
+        </p>
+      </div>
     </form>
   );
 }
