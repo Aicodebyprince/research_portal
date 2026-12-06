@@ -215,10 +215,15 @@ export default function AdminDashboard() {
             Counts, labelling &amp; Excel export · Storage: Supabase Postgres
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <a href={`/api/admin/export?token=${encodeURIComponent(token)}&_=${exportBust}`} className="btn-primary-blue text-sm">
             ↓ Download Excel (.xlsx)
           </a>
+          {stats && (
+            <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-800">
+              {stats.totalRegistrations} rows in database → Excel will contain {stats.totalRegistrations}
+            </span>
+          )}
           <button onClick={() => load(token)} className="btn-quiet text-sm">
             Refresh
           </button>
