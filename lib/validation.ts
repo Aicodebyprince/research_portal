@@ -7,6 +7,8 @@ export const registrationSchema = z
     consentGiven: z.literal(true, {
       errorMap: () => ({ message: "Research consent is required to register" }),
     }),
+    // Optional assigned task for lab studies (e.g. "genuine", "duplicate", "suspicious")
+    studyTask: z.string().trim().max(60).optional(),
     behavioral: z.object({
       typingSpeed: z.number().nullable(),
       dwellTime: z.number().nullable(),
@@ -18,6 +20,7 @@ export const registrationSchema = z
       typingDuration: z.number().nonnegative(),
       correctionRatio: z.number().min(0).max(1),
       copyPasteRatio: z.number().min(0).max(1),
+      typingVariance: z.number().nonnegative().nullable(),
       mouseMoveCount: z.number().int().nonnegative(),
       mouseDistance: z.number().nonnegative(),
       clickCount: z.number().int().nonnegative(),
@@ -46,6 +49,7 @@ export const registrationSchema = z
       userAgent: z.string().nullable(),
       canvasFingerprint: z.string().nullable(),
       webglFingerprint: z.string().nullable(),
+      gpuFamily: z.string().nullable(),
       webdriverDetected: z.boolean(),
       headlessBrowser: z.boolean(),
       browserPluginsCount: z.number().int().nonnegative(),

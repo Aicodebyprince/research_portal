@@ -13,6 +13,7 @@ export interface BehavioralPayload {
   typingDuration: number;
   correctionRatio: number;
   copyPasteRatio: number;
+  typingVariance: number | null;
 
   mouseMoveCount: number;
   mouseDistance: number;
@@ -212,9 +213,11 @@ export function useBehaviorTracker() {
         ? lastKeyTime.current - firstKeyTime.current
         : 0;
     const typingDurationMinutes = typingDurationMs / 1000 / 60;
+    // Words per minute: ~5 keystrokes = 1 word (standard gross WPM).
+    // (Previously this stored characters/min — the 2,684 "WPM" bug.)
     const typingSpeed =
       typingDurationMinutes > 0
-        ? keypressCount.current / typingDurationMinutes
+        ? keypressCount.current / 5 / typingDurationMinutes
         : null;
 
     // Hesitation: time from form focus to first keystroke (ms)
@@ -229,6 +232,16 @@ export function useBehaviorTracker() {
       keypressCount.current > 0
         ? backspaceCount.current / keypressCount.current
         : 0;
+
+    // Typing variance: population std-dev of inter-key flight times (ms).
+    // Humans type unevenly; bots are metronomic — a key model feature.
+    const typingVariance = (() => {
+      const arr = flightTimes.current;
+      if (arr.length < 2) return null;
+      const mean = arr.reduce((a, b) => a + b, 0) / arr.length;
+      const variance = arr.reduce((a, b) => a + (b - mean) * (b - mean), 0) / arr.length;
+      return Math.sqrt(variance);
+    })();
 
     // Copy/paste ratio: paste events / (backspace + paste + 20 baseline)
     const copyPasteRatio =
@@ -252,6 +265,7 @@ export function useBehaviorTracker() {
       typingDuration: typingDurationMs,
       correctionRatio,
       copyPasteRatio,
+      typingVariance,
 
       mouseMoveCount: mouseMoveCount.current,
       mouseDistance: mouseDistance.current,

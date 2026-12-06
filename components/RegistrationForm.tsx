@@ -11,6 +11,7 @@ export default function RegistrationForm() {
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
+  const [studyTask, setStudyTask] = useState("");
   const [consentGiven, setConsentGiven] = useState(false);
 
   const [state, setState] = useState<SubmitState>("idle");
@@ -40,6 +41,7 @@ export default function RegistrationForm() {
           fullName,
           email,
           consentGiven,
+          studyTask: studyTask || undefined,
           behavioral,
           device,
         }),
@@ -113,6 +115,23 @@ export default function RegistrationForm() {
           placeholder="jane@example.com"
         />
         {fieldErrors.email && <p className="mt-1 text-xs text-red-600">{fieldErrors.email}</p>}
+      </div>
+
+      <div>
+        <label htmlFor="studyTask" className="block text-sm font-medium text-slate-700">
+          Study task <span className="font-normal text-slate-400">(optional — only if the researcher gave you one)</span>
+        </label>
+        <select
+          id="studyTask"
+          value={studyTask}
+          onChange={(e) => setStudyTask(e.target.value)}
+          className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
+        >
+          <option value="">No task — register normally</option>
+          <option value="genuine">Genuine — register normally</option>
+          <option value="duplicate">Duplicate — register a second account on this device</option>
+          <option value="suspicious">Suspicious — use a temporary email / unusual details</option>
+        </select>
       </div>
 
       <div className="flex items-start gap-3 rounded-lg bg-slate-50 p-3">

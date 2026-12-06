@@ -1,130 +1,74 @@
 import { NextRequest, NextResponse } from "next/server";
+import * as XLSX from "xlsx";
 import { isAuthorizedAdmin } from "@/lib/adminAuth";
 import { getAllRegistrations, type RegistrationRecord } from "@/lib/storage";
 
-const COLUMNS = [
-  "id",
-  "full_name",
-  "email",
-  "consent_given",
-  "registered_at",
-  // behavioral
-  "typing_speed",
-  "dwell_time",
-  "flight_time",
-  "hesitation_time",
-  "backspace_count",
-  "keypress_count",
-  "paste_events",
-  "typing_duration",
-  "correction_ratio",
-  "copy_paste_ratio",
-  "mouse_move_count",
-  "mouse_distance",
-  "click_count",
-  "double_click_count",
-  "abnormal_click_rate",
-  "scroll_count",
-  "scroll_distance",
-  "mouse_velocity",
-  "mouse_acceleration",
-  "form_completion_time",
-  "idle_time",
-  "tab_switch_count",
-  "focus_change_count",
+export const dynamic = "force-dynamic";
+
+/** Flat, training-ready columns (matches supabase/schema.sql + ML feature names). */
+const COLUMNS: { key: string; header: string; pick: (r: RegistrationRecord) => unknown }[] = [
+  { key: "id", header: "id", pick: (r) => r.id },
+  { key: "full_name", header: "full_name", pick: (r) => r.fullName },
+  { key: "email", header: "email", pick: (r) => r.email },
+  { key: "email_domain", header: "email_domain", pick: (r) => r.emailDomain },
+  { key: "is_disposable_email", header: "is_disposable_email", pick: (r) => r.isDisposableEmail },
+  { key: "consent_given", header: "consent_given", pick: (r) => r.consentGiven },
+  { key: "study_task", header: "study_task", pick: (r) => r.studyTask },
+  { key: "label", header: "label", pick: (r) => r.label },
+  { key: "registered_at", header: "registered_at", pick: (r) => r.registeredAt },
+  // behavioural
+  { key: "typing_speed_wpm", header: "typing_speed_wpm", pick: (r) => r.typingSpeed },
+  { key: "dwell_time", header: "dwell_time", pick: (r) => r.dwellTime },
+  { key: "flight_time", header: "flight_time", pick: (r) => r.flightTime },
+  { key: "hesitation_time", header: "hesitation_time", pick: (r) => r.hesitationTime },
+  { key: "backspace_count", header: "backspace_count", pick: (r) => r.backspaceCount },
+  { key: "keypress_count", header: "keypress_count", pick: (r) => r.keypressCount },
+  { key: "paste_events", header: "paste_events", pick: (r) => r.pasteEvents },
+  { key: "typing_duration_ms", header: "typing_duration_ms", pick: (r) => r.typingDuration },
+  { key: "correction_ratio", header: "correction_ratio", pick: (r) => r.correctionRatio },
+  { key: "copy_paste_ratio", header: "copy_paste_ratio", pick: (r) => r.copyPasteRatio },
+  { key: "typing_variance", header: "typing_variance", pick: (r) => r.typingVariance },
+  { key: "mouse_move_count", header: "mouse_move_count", pick: (r) => r.mouseMoveCount },
+  { key: "mouse_distance", header: "mouse_distance", pick: (r) => r.mouseDistance },
+  { key: "click_count", header: "click_count", pick: (r) => r.clickCount },
+  { key: "double_click_count", header: "double_click_count", pick: (r) => r.doubleClickCount },
+  { key: "abnormal_click_rate", header: "abnormal_click_rate", pick: (r) => r.abnormalClickRate },
+  { key: "scroll_count", header: "scroll_count", pick: (r) => r.scrollCount },
+  { key: "scroll_distance", header: "scroll_distance", pick: (r) => r.scrollDistance },
+  { key: "mouse_velocity", header: "mouse_velocity", pick: (r) => r.mouseVelocity },
+  { key: "mouse_acceleration", header: "mouse_acceleration", pick: (r) => r.mouseAcceleration },
+  { key: "form_completion_time_ms", header: "form_completion_time_ms", pick: (r) => r.formCompletionTime },
+  { key: "idle_time_ms", header: "idle_time_ms", pick: (r) => r.idleTime },
+  { key: "tab_switch_count", header: "tab_switch_count", pick: (r) => r.tabSwitchCount },
+  { key: "focus_change_count", header: "focus_change_count", pick: (r) => r.focusChangeCount },
   // device
-  "browser",
-  "browser_version",
-  "operating_system",
-  "screen_resolution",
-  "timezone",
-  "language",
-  "platform",
-  "hardware_concurrency",
-  "device_memory",
-  "touch_support",
-  "user_agent",
-  "canvas_fingerprint",
-  "webgl_fingerprint",
-  "webdriver_detected",
-  "headless_browser",
-  "browser_plugins_count",
-  "cookies_enabled",
-  "local_storage_enabled",
-  "session_storage_enabled",
-  "incognito_detected",
-  // network
-  "ip_address",
-  "country",
-  "region",
-  "city",
-] as const;
-
-function csvEscape(value: unknown): string {
-  if (value === null || value === undefined) return "";
-  const str = String(value);
-  if (/[",\n]/.test(str)) {
-    return `"${str.replace(/"/g, '""')}"`;
-  }
-  return str;
-}
-
-function recordToRow(r: RegistrationRecord): (string | number | boolean | null)[] {
-  return [
-    r.id,
-    r.fullName,
-    r.email,
-    r.consentGiven,
-    r.registeredAt,
-    r.typingSpeed,
-    r.dwellTime,
-    r.flightTime,
-    r.hesitationTime,
-    r.backspaceCount,
-    r.keypressCount,
-    r.pasteEvents,
-    r.typingDuration,
-    r.correctionRatio,
-    r.copyPasteRatio,
-    r.mouseMoveCount,
-    r.mouseDistance,
-    r.clickCount,
-    r.doubleClickCount,
-    r.abnormalClickRate,
-    r.scrollCount,
-    r.scrollDistance,
-    r.mouseVelocity,
-    r.mouseAcceleration,
-    r.formCompletionTime,
-    r.idleTime,
-    r.tabSwitchCount,
-    r.focusChangeCount,
-    r.browser,
-    r.browserVersion,
-    r.operatingSystem,
-    r.screenResolution,
-    r.timezone,
-    r.language,
-    r.platform,
-    r.hardwareConcurrency,
-    r.deviceMemory,
-    r.touchSupport,
-    r.userAgent,
-    r.canvasFingerprint,
-    r.webglFingerprint,
-    r.webdriverDetected,
-    r.headlessBrowser,
-    r.browserPluginsCount,
-    r.cookiesEnabled,
-    r.localStorageEnabled,
-    r.sessionStorageEnabled,
-    r.incognitoDetected,
-    r.ipAddress,
-    r.country,
-    r.region,
-    r.city,
-  ];
-}
+  { key: "browser", header: "browser", pick: (r) => r.browser },
+  { key: "browser_version", header: "browser_version", pick: (r) => r.browserVersion },
+  { key: "operating_system", header: "operating_system", pick: (r) => r.operatingSystem },
+  { key: "screen_resolution", header: "screen_resolution", pick: (r) => r.screenResolution },
+  { key: "timezone", header: "timezone", pick: (r) => r.timezone },
+  { key: "language", header: "language", pick: (r) => r.language },
+  { key: "platform", header: "platform", pick: (r) => r.platform },
+  { key: "hardware_concurrency", header: "hardware_concurrency", pick: (r) => r.hardwareConcurrency },
+  { key: "device_memory", header: "device_memory", pick: (r) => r.deviceMemory },
+  { key: "touch_support", header: "touch_support", pick: (r) => r.touchSupport },
+  { key: "user_agent", header: "user_agent", pick: (r) => r.userAgent },
+  { key: "canvas_fingerprint", header: "canvas_fingerprint", pick: (r) => r.canvasFingerprint },
+  { key: "webgl_fingerprint", header: "webgl_fingerprint", pick: (r) => r.webglFingerprint },
+  { key: "gpu_family", header: "gpu_family", pick: (r) => r.gpuFamily },
+  { key: "webdriver_detected", header: "webdriver_detected", pick: (r) => r.webdriverDetected },
+  { key: "headless_browser", header: "headless_browser", pick: (r) => r.headlessBrowser },
+  { key: "browser_plugins_count", header: "browser_plugins_count", pick: (r) => r.browserPluginsCount },
+  { key: "cookies_enabled", header: "cookies_enabled", pick: (r) => r.cookiesEnabled },
+  { key: "local_storage_enabled", header: "local_storage_enabled", pick: (r) => r.localStorageEnabled },
+  { key: "session_storage_enabled", header: "session_storage_enabled", pick: (r) => r.sessionStorageEnabled },
+  { key: "incognito_detected", header: "incognito_detected", pick: (r) => r.incognitoDetected },
+  // network (hashed IP only)
+  { key: "ip_hash", header: "ip_hash", pick: (r) => r.ipHash },
+  { key: "country", header: "country", pick: (r) => r.country },
+  { key: "region", header: "region", pick: (r) => r.region },
+  { key: "city", header: "city", pick: (r) => r.city },
+];
 
 export async function GET(req: NextRequest) {
   if (!isAuthorizedAdmin(req)) {
@@ -132,21 +76,53 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    const registrations = await getAllRegistrations();
+    const registrations = await getAllRegistrations(5000);
 
-    const lines = [
-      COLUMNS.join(","),
-      ...registrations.map((r) => recordToRow(r).map(csvEscape).join(",")),
+    const aoa: unknown[][] = [
+      COLUMNS.map((c) => c.header),
+      ...registrations.map((r) =>
+        COLUMNS.map((c) => {
+          const v = c.pick(r);
+          return v === null || v === undefined ? "" : v;
+        })
+      ),
     ];
-    const csv = lines.join("\n");
 
-    return new NextResponse(csv, {
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    ws["!cols"] = COLUMNS.map((c) => ({
+      wch: Math.max(12, Math.min(42, c.header.length + 2)),
+    }));
+    ws.sheetProperties = { tabColor: { rgb: "3766FF" } };
+
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Registrations");
+
+    // Summary sheet: counts by label / browser / country
+    const summary: unknown[][] = [
+      ["Metric", "Value"],
+      ["Total registrations", registrations.length],
+      ["Labelled", registrations.filter((r) => r.label).length],
+      ["Unlabelled", registrations.filter((r) => !r.label).length],
+      ["Disposable emails", registrations.filter((r) => r.isDisposableEmail).length],
+      ["Headless browsers", registrations.filter((r) => r.headlessBrowser).length],
+      ["WebDriver detected", registrations.filter((r) => r.webdriverDetected).length],
+      ["Exported at (UTC)", new Date().toISOString()],
+    ];
+    const sws = XLSX.utils.aoa_to_sheet(summary);
+    sws["!cols"] = [{ wch: 26 }, { wch: 32 }];
+    XLSX.utils.book_append_sheet(wb, sws, "Summary");
+
+    const buffer = XLSX.write(wb, { type: "buffer", bookType: "xlsx" }) as Buffer;
+    const date = new Date().toISOString().slice(0, 10);
+    const bytes = new Uint8Array(buffer);
+
+    return new NextResponse(bytes, {
       status: 200,
       headers: {
-        "Content-Type": "text/csv; charset=utf-8",
-        "Content-Disposition": `attachment; filename="registration_behavior_dataset_${new Date()
-          .toISOString()
-          .slice(0, 10)}.csv"`,
+        "Content-Type":
+          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "Content-Disposition": `attachment; filename="regtrust_registrations_${date}.xlsx"`,
+        "Cache-Control": "no-store",
       },
     });
   } catch (err) {

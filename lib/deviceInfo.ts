@@ -22,6 +22,7 @@ export interface DevicePayload {
   userAgent: string | null;
   canvasFingerprint: string | null;
   webglFingerprint: string | null;
+  gpuFamily: string | null;
   webdriverDetected: boolean;
   headlessBrowser: boolean;
   browserPluginsCount: number;
@@ -58,6 +59,33 @@ function getCanvasFingerprint(): string | null {
       hash |= 0;
     }
     return hash.toString(16);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Extract the GPU family from the WebGL unmasked renderer string
+ * (e.g. "ANGLE (NVIDIA, ... GeForce ...)"). Maps to the model's
+ * `gpu_family` categorical: AMD | Apple Silicon | Intel | NVIDIA |
+ * Qualcomm Adreno | Virtual/Headless | Other.
+ */
+function getGpuFamily(): string | null {
+  try {
+    const canvas = document.createElement("canvas");
+    const gl = (canvas.getContext("webgl") || canvas.getContext("experimental-webgl")) as WebGLRenderingContext | null;
+    if (!gl) return null;
+    const debugInfo = gl.getExtension("WEBGL_debug_renderer_info") as WEBGL_debug_renderer_info | null;
+    if (!debugInfo) return null;
+    const renderer = String(gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) ?? "");
+    const r = renderer.toLowerCase();
+    if (r.includes("swiftshader") || r.includes("llvmpipe") || r.includes("software") || r.includes("headless")) return "Virtual/Headless";
+    if (r.includes("apple") || r.includes("m1") || r.includes("m2") || r.includes("m3") || r.includes("m4")) return "Apple Silicon";
+    if (r.includes("nvidia") || r.includes("geforce")) return "NVIDIA";
+    if (r.includes("amd") || r.includes("radeon")) return "AMD";
+    if (r.includes("qualcomm") || r.includes("adreno")) return "Qualcomm Adreno";
+    if (r.includes("intel")) return "Intel";
+    return "Other";
   } catch {
     return null;
   }
@@ -175,6 +203,7 @@ export function collectDeviceInfo(): DevicePayload {
       userAgent: null,
       canvasFingerprint: null,
       webglFingerprint: null,
+      gpuFamily: null,
       webdriverDetected: false,
       headlessBrowser: false,
       browserPluginsCount: 0,
@@ -234,6 +263,7 @@ export function collectDeviceInfo(): DevicePayload {
     userAgent: window.navigator.userAgent ?? null,
     canvasFingerprint: getCanvasFingerprint(),
     webglFingerprint: getWebGLFingerprint(),
+    gpuFamily: getGpuFamily(),
     webdriverDetected: nav.webdriver === true,
     headlessBrowser: detectHeadless(),
     browserPluginsCount: window.navigator.plugins?.length ?? 0,
