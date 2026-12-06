@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import * as XLSX from "xlsx";
 import { isAuthorizedAdmin } from "@/lib/adminAuth";
-import { getAllRegistrations, type RegistrationRecord } from "@/lib/storage";
+import {
+  getAllRegistrations,
+  getRegistrationCount,
+  type RegistrationRecord,
+} from "@/lib/storage";
 
 export const dynamic = "force-dynamic";
 
@@ -76,7 +80,29 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    const registrations = await getAllRegistrations(5000);
+    // Read straight from Postgres, then verify the fetched rows against the
+    // authoritative COUNT(*). If they disagree (a stale cache anywhere),
+    // retry once and refuse to emit a short file rather than silently
+    // exporting an incomplete dataset.
+    let registrations = await getAllRegistrations(5000);
+    const dbCount = await getRegistrationCount();
+    if (registrations.length !== dbCount) {
+      registrations = await getAllRegistrations(Math.max(dbCount, 5000));
+    }
+    if (registrations.length !== dbCount) {
+      console.error(
+        `Export row mismatch: database=${dbCount}, fetched=${registrations.length}`
+      );
+      return NextResponse.json(
+        {
+          message:
+            `Dataset read is out of sync with the database ` +
+            `(database has ${dbCount} rows, query returned ${registrations.length}). ` +
+            `Nothing was exported. Please press Refresh and try again.`,
+        },
+        { status: 409 }
+      );
+    }
 
     const aoa: unknown[][] = [
       COLUMNS.map((c) => c.header),
@@ -104,6 +130,7 @@ export async function GET(req: NextRequest) {
     const summary: unknown[][] = [
       ["Metric", "Value"],
       ["Total registrations", registrations.length],
+      ["Database COUNT(*) at export", dbCount],
       ["Exported at (UTC)", exportedAt],
       ["Source", "Supabase Postgres (live query at download time)"],
       ["Labelled", registrations.filter((r) => r.label).length],
@@ -135,6 +162,7 @@ export async function GET(req: NextRequest) {
         "Pragma": "no-cache",
         "Expires": "0",
         "X-Export-Rows": String(registrations.length),
+        "X-Export-Db-Rows": String(dbCount),
       },
     });
   } catch (err) {

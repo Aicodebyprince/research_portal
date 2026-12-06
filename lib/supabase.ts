@@ -20,6 +20,16 @@ export function getSupabase(): SupabaseClient {
   if (!client) {
     client = createClient(url, serviceKey, {
       auth: { persistSession: false, autoRefreshToken: false },
+      global: {
+        /**
+         * Next.js caches GET fetches in its data cache by default, and
+         * supabase-js uses the global fetch — so reads could return a stale
+         * snapshot (observed: Excel exported 4 rows while the table had 6).
+         * no-store forces every query to hit Postgres live.
+         */
+        fetch: (input: RequestInfo | URL, init?: RequestInit) =>
+          fetch(input, { ...init, cache: "no-store" }),
+      },
     });
   }
   return client;
