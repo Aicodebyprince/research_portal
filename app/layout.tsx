@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Fraunces } from "next/font/google";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], display: "swap" });
+const serif = Fraunces({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-serif",
+  weight: ["400", "500", "600", "700"],
+});
 
 export const metadata: Metadata = {
   title: "RegTrust — Registration Behavior Research Portal",
@@ -17,9 +23,8 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className={`${inter.className} regtrust-bg min-h-screen`}>
-        <div className="regtrust-grid pointer-events-none fixed inset-0" aria-hidden="true" />
-        <div className="relative">{children}</div>
+      <body className={`${inter.className} ${serif.variable} paper-bg min-h-screen`}>
+        {children}
       </body>
     </html>
   );

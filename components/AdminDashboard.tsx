@@ -52,20 +52,14 @@ interface RecentRow {
 }
 
 const TOKEN_STORAGE_KEY = "rbdcp_admin_token";
-const LABEL_OPTIONS = [
-  "",
-  "GENUINE_USER",
-  "BOT_USER",
-  "DUPLICATE_USER",
-  "SUSPICIOUS_USER",
-];
+const LABEL_OPTIONS = ["", "GENUINE_USER", "BOT_USER", "DUPLICATE_USER", "SUSPICIOUS_USER"];
 
 const LABEL_STYLES: Record<string, string> = {
-  Unlabelled: "bg-slate-500/15 text-slate-300 border-white/10",
-  GENUINE_USER: "bg-emerald-500/15 text-emerald-300 border-emerald-400/30",
-  BOT_USER: "bg-red-500/15 text-red-300 border-red-400/30",
-  DUPLICATE_USER: "bg-amber-500/15 text-amber-300 border-amber-400/30",
-  SUSPICIOUS_USER: "bg-purple-500/15 text-purple-300 border-purple-400/30",
+  Unlabelled: "bg-slate-100 text-slate-600 border-slate-200",
+  GENUINE_USER: "bg-emerald-100 text-emerald-800 border-emerald-200",
+  BOT_USER: "bg-red-100 text-red-700 border-red-200",
+  DUPLICATE_USER: "bg-amber-100 text-amber-800 border-amber-200",
+  SUSPICIOUS_USER: "bg-purple-100 text-purple-800 border-purple-200",
 };
 
 export default function AdminDashboard() {
@@ -83,14 +77,10 @@ export default function AdminDashboard() {
     try {
       const [statsRes, recentRes] = await Promise.all([
         fetch("/api/admin/stats", { headers: { "x-admin-token": t } }),
-        fetch("/api/admin/registrations?limit=50", {
-          headers: { "x-admin-token": t },
-        }),
+        fetch("/api/admin/registrations?limit=50", { headers: { "x-admin-token": t } }),
       ]);
       if (!statsRes.ok) {
-        throw new Error(
-          "Invalid access token, or Supabase is not configured yet (see DEPLOY.md)."
-        );
+        throw new Error("Invalid access token, or Supabase is not configured yet (see DEPLOY.md).");
       }
       const statsData = (await statsRes.json()) as StatsResponse;
       setStats(statsData);
@@ -120,16 +110,11 @@ export default function AdminDashboard() {
     try {
       const res = await fetch("/api/admin/labels", {
         method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          "x-admin-token": token,
-        },
+        headers: { "Content-Type": "application/json", "x-admin-token": token },
         body: JSON.stringify({ id, label: label === "" ? null : label }),
       });
       if (!res.ok) throw new Error("Failed to save label");
-      setRecent((rows) =>
-        rows.map((r) => (r.id === id ? { ...r, label: label || null } : r))
-      );
+      setRecent((rows) => rows.map((r) => (r.id === id ? { ...r, label: label || null } : r)));
       load(token);
     } catch {
       setError("Could not save label. Please try again.");
@@ -141,17 +126,14 @@ export default function AdminDashboard() {
   if (!token) {
     return (
       <div className="mx-auto flex min-h-screen max-w-sm flex-col justify-center px-4">
-        <div className="glass-strong animate-fade-up rounded-3xl p-8">
-          <div className="flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-purple-600 text-lg">
-              🛡️
-            </span>
-            <div>
-              <h1 className="text-lg font-extrabold text-white">Superadmin Access</h1>
-              <p className="text-xs text-slate-400">RegTrust · Researcher only</p>
-            </div>
-          </div>
-          <p className="mt-4 text-sm leading-relaxed text-slate-400">
+        <div className="card-strong rounded-2xl p-8">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-brand-600">
+            Restricted area
+          </p>
+          <h1 className="font-serif-display mt-2 text-2xl font-semibold text-slate-900">
+            Superadmin access
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-slate-500">
             Enter the researcher access token to view counts, label registrations and
             download the Excel dataset.
           </p>
@@ -173,10 +155,10 @@ export default function AdminDashboard() {
               className="field"
             />
             <button type="submit" className="btn-primary">
-              Continue →
+              Continue
             </button>
           </form>
-          <a href="/" className="mt-4 block text-center text-xs text-slate-500 hover:text-slate-300">
+          <a href="/" className="link-sweep mt-4 inline-block text-xs font-medium text-slate-500">
             ← Back to participant form
           </a>
         </div>
@@ -186,27 +168,23 @@ export default function AdminDashboard() {
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-      {/* Header */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div className="animate-fade-up">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-brand-300">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-5">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-brand-600">
             Superadmin Panel
           </p>
-          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-            Reg<span className="text-gradient">Trust</span> Command Center
+          <h1 className="font-serif-display mt-1.5 text-3xl font-semibold tracking-tight text-slate-900">
+            RegTrust Command Center
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-slate-500">
             Counts, labelling &amp; Excel export · Storage: Supabase Postgres
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <a
-            href={`/api/admin/export?token=${encodeURIComponent(token)}`}
-            className="btn-primary !w-auto px-4 py-2.5 text-sm"
-          >
-            ⬇ Download Excel (.xlsx)
+          <a href={`/api/admin/export?token=${encodeURIComponent(token)}`} className="btn-primary-blue text-sm">
+            ↓ Download Excel (.xlsx)
           </a>
-          <button onClick={() => load(token)} className="btn-ghost">
+          <button onClick={() => load(token)} className="btn-quiet text-sm">
             Refresh
           </button>
           <button
@@ -216,60 +194,42 @@ export default function AdminDashboard() {
               setStats(null);
               setRecent([]);
             }}
-            className="btn-ghost"
+            className="btn-quiet text-sm"
           >
             Log out
           </button>
-          <a href="/" className="btn-ghost hidden sm:inline-flex">
+          <a href="/" className="btn-quiet hidden text-sm sm:inline-flex">
             ← Form
           </a>
         </div>
       </div>
 
-      {loading && <p className="text-sm text-slate-400">Loading statistics…</p>}
+      {loading && <p className="mt-4 text-sm text-slate-500">Loading statistics…</p>}
       {error && (
-        <div className="rounded-xl border border-red-400/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">
-          {error}
-        </div>
+        <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>
       )}
 
       {stats && (
-        <div className="animate-fade-up-1 space-y-6">
-          {/* Stat cards */}
+        <div className="mt-6 space-y-6">
           <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-            <StatCard label="Total Registrations" value={stats.totalRegistrations} accent="blue" hero />
-            <StatCard label="Today" value={stats.todayCount} accent="cyan" />
-            <StatCard label="Labelled" value={stats.labelledCount} accent="violet" />
-            <StatCard label="Unlabelled" value={stats.unlabelledCount} accent="slate" />
+            <StatCard label="Total Registrations" value={stats.totalRegistrations} hero />
+            <StatCard label="Today" value={stats.todayCount} />
+            <StatCard label="Labelled" value={stats.labelledCount} />
+            <StatCard label="Unlabelled" value={stats.unlabelledCount} />
             <StatCard
               label="Avg Typing Speed"
-              value={
-                stats.averageTypingSpeedWpm != null
-                  ? `${stats.averageTypingSpeedWpm.toFixed(1)} WPM`
-                  : "—"
-              }
-              accent="blue"
+              value={stats.averageTypingSpeedWpm != null ? `${stats.averageTypingSpeedWpm.toFixed(1)} WPM` : "—"}
             />
             <StatCard
               label="Avg Completion Time"
-              value={
-                stats.averageCompletionTimeMs != null
-                  ? `${(stats.averageCompletionTimeMs / 1000).toFixed(1)}s`
-                  : "—"
-              }
-              accent="cyan"
+              value={stats.averageCompletionTimeMs != null ? `${(stats.averageCompletionTimeMs / 1000).toFixed(1)}s` : "—"}
             />
-            <StatCard label="Disposable Emails" value={stats.disposableEmailCount} accent="violet" />
-            <StatCard
-              label="Headless / WebDriver"
-              value={`${stats.headlessCount} / ${stats.webdriverCount}`}
-              accent="slate"
-            />
+            <StatCard label="Disposable Emails" value={stats.disposableEmailCount} />
+            <StatCard label="Headless / WebDriver" value={`${stats.headlessCount} / ${stats.webdriverCount}`} />
           </div>
 
-          {/* Labels */}
-          <div className="glass rounded-3xl p-5">
-            <p className="mb-3 text-sm font-bold text-white">Registrations by label</p>
+          <div className="card rounded-2xl p-5">
+            <p className="mb-3 text-sm font-bold text-slate-900">Registrations by label</p>
             <div className="flex flex-wrap gap-2">
               {Object.entries(stats.byLabel).map(([label, count]) => (
                 <span
@@ -282,7 +242,6 @@ export default function AdminDashboard() {
             </div>
           </div>
 
-          {/* Charts */}
           <div className="grid gap-4 sm:grid-cols-2">
             <ChartCard title="Browser Distribution" data={stats.browserDistribution} />
             <ChartCard title="OS Distribution" data={stats.osDistribution} />
@@ -290,19 +249,15 @@ export default function AdminDashboard() {
             <ChartCard title="Email Domain Distribution" data={stats.emailDomainDistribution} />
           </div>
 
-          {/* Recent table */}
-          <div className="glass rounded-3xl p-5">
-            <p className="mb-1 text-sm font-bold text-white">
-              Recent registrations — set the research label
-            </p>
-            <p className="mb-4 text-xs text-slate-400">
-              Label each row as GENUINE / BOT / DUPLICATE / SUSPICIOUS. Labelled data
-              is what the model validation uses. Changes save immediately.
+          <div className="card rounded-2xl p-5">
+            <p className="mb-1 text-sm font-bold text-slate-900">Recent registrations — set the research label</p>
+            <p className="mb-4 text-xs text-slate-500">
+              Label each row as GENUINE / BOT / DUPLICATE / SUSPICIOUS. Labelled data is what the model validation uses. Changes save immediately.
             </p>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[720px] text-left text-sm">
                 <thead>
-                  <tr className="border-b border-white/10 text-[11px] uppercase tracking-wider text-slate-500">
+                  <tr className="border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-400">
                     <th className="py-2 pr-3">Date</th>
                     <th className="py-2 pr-3">Name</th>
                     <th className="py-2 pr-3">Email domain</th>
@@ -315,30 +270,22 @@ export default function AdminDashboard() {
                 </thead>
                 <tbody>
                   {recent.map((r) => (
-                    <tr key={r.id} className="border-b border-white/[0.06] align-top transition hover:bg-white/[0.03]">
-                      <td className="py-2.5 pr-3 text-xs text-slate-500">
-                        {new Date(r.registeredAt).toLocaleString()}
-                      </td>
-                      <td className="py-2.5 pr-3 font-medium text-slate-100">
+                    <tr key={r.id} className="border-b border-slate-100 align-top transition hover:bg-slate-50">
+                      <td className="py-2.5 pr-3 text-xs text-slate-400">{new Date(r.registeredAt).toLocaleString()}</td>
+                      <td className="py-2.5 pr-3 font-medium text-slate-900">
                         {r.fullName}
                         {r.isDisposableEmail && (
-                          <span className="ml-1 rounded bg-red-500/20 px-1 text-[10px] font-bold text-red-300">
-                            TEMP
-                          </span>
+                          <span className="ml-1 rounded bg-red-100 px-1 text-[10px] font-bold text-red-700">TEMP</span>
                         )}
                         {(r.headlessBrowser || r.webdriverDetected) && (
-                          <span className="ml-1 rounded bg-white/10 px-1 text-[10px] font-bold text-slate-200">
-                            BOT?
-                          </span>
+                          <span className="ml-1 rounded bg-slate-900 px-1 text-[10px] font-bold text-white">BOT?</span>
                         )}
                       </td>
-                      <td className="py-2.5 pr-3 text-slate-300">{r.emailDomain ?? "—"}</td>
-                      <td className="py-2.5 pr-3 text-slate-300">{r.studyTask ?? "—"}</td>
-                      <td className="py-2.5 pr-3 text-slate-300">
-                        {r.typingSpeed != null ? `${r.typingSpeed.toFixed(0)} WPM` : "—"}
-                      </td>
-                      <td className="py-2.5 pr-3 text-slate-300">{r.browser ?? "—"}</td>
-                      <td className="py-2.5 pr-3 text-slate-300">{r.country ?? "—"}</td>
+                      <td className="py-2.5 pr-3 text-slate-600">{r.emailDomain ?? "—"}</td>
+                      <td className="py-2.5 pr-3 text-slate-600">{r.studyTask ?? "—"}</td>
+                      <td className="py-2.5 pr-3 text-slate-600">{r.typingSpeed != null ? `${r.typingSpeed.toFixed(0)} WPM` : "—"}</td>
+                      <td className="py-2.5 pr-3 text-slate-600">{r.browser ?? "—"}</td>
+                      <td className="py-2.5 pr-3 text-slate-600">{r.country ?? "—"}</td>
                       <td className="py-2.5">
                         <select
                           value={r.label ?? ""}
@@ -357,7 +304,7 @@ export default function AdminDashboard() {
                   ))}
                   {recent.length === 0 && (
                     <tr>
-                      <td colSpan={8} className="py-8 text-center text-sm text-slate-500">
+                      <td colSpan={8} className="py-8 text-center text-sm text-slate-400">
                         No registrations yet. Share the public link to start collecting.
                       </td>
                     </tr>
@@ -372,62 +319,37 @@ export default function AdminDashboard() {
   );
 }
 
-const ACCENTS: Record<string, string> = {
-  blue: "from-brand-500/25 to-brand-500/5 border-brand-400/20",
-  cyan: "from-cyan-500/20 to-cyan-500/5 border-cyan-400/20",
-  violet: "from-purple-500/20 to-purple-500/5 border-purple-400/20",
-  slate: "from-slate-500/15 to-slate-500/5 border-white/10",
-};
-
-function StatCard({
-  label,
-  value,
-  accent,
-  hero = false,
-}: {
-  label: string;
-  value: string | number;
-  accent: string;
-  hero?: boolean;
-}) {
+function StatCard({ label, value, hero = false }: { label: string; value: string | number; hero?: boolean }) {
   return (
-    <div
-      className={`glass rounded-3xl border bg-gradient-to-br p-4 sm:p-5 ${ACCENTS[accent] ?? ACCENTS.slate}`}
-    >
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-        {label}
-      </p>
-      <p
-        className={`mt-1 font-extrabold text-white ${hero ? "text-3xl sm:text-4xl" : "text-2xl sm:text-3xl"}`}
-      >
-        {value}
-      </p>
+    <div className={`card rounded-2xl p-4 sm:p-5 ${hero ? "border-brand-200 bg-brand-50/50" : ""}`}>
+      <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">{label}</p>
+      <p className={`font-serif-display mt-1 font-semibold text-slate-900 ${hero ? "text-4xl" : "text-3xl"}`}>{value}</p>
     </div>
   );
 }
 
 function ChartCard({ title, data }: { title: string; data: DistributionRow[] }) {
   return (
-    <div className="glass rounded-3xl p-5">
-      <p className="mb-3 text-sm font-bold text-white">{title}</p>
+    <div className="card rounded-2xl p-5">
+      <p className="mb-3 text-sm font-bold text-slate-900">{title}</p>
       {data.length === 0 ? (
-        <p className="py-10 text-center text-sm text-slate-500">No data yet</p>
+        <p className="py-10 text-center text-sm text-slate-400">No data yet</p>
       ) : (
         <div className="h-56 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data.slice(0, 10)}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.07)" />
-              <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#94a3b8" }} />
-              <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#94a3b8" }} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+              <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#64748b" }} />
+              <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#64748b" }} />
               <Tooltip
                 contentStyle={{
-                  background: "#0b1023",
-                  border: "1px solid rgba(255,255,255,0.1)",
-                  borderRadius: 12,
+                  background: "#ffffff",
+                  border: "1px solid #e2e8f0",
+                  borderRadius: 10,
                   fontSize: 12,
                 }}
               />
-              <Bar dataKey="count" fill="#7c8cff" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="count" fill="#2145f5" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>

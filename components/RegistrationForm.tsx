@@ -65,19 +65,19 @@ export default function RegistrationForm() {
 
   if (state === "success") {
     return (
-      <div className="glass-strong rounded-3xl p-10 text-center">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-400/15 text-3xl">
-          🎉
+      <div className="card-strong rounded-2xl p-10 text-center">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-2xl text-emerald-700">
+          ✓
         </div>
-        <h2 className="mt-5 text-2xl font-extrabold text-white">
+        <h2 className="font-serif-display mt-5 text-2xl font-semibold text-slate-900">
           Thank you for participating
         </h2>
-        <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-slate-300">
-          Your registration and the associated behavioral, device, and contextual
+        <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-slate-500">
+          Your registration and the associated behavioral, device and contextual
           data have been recorded for this research study.
         </p>
-        <p className="mt-5 inline-flex items-center gap-2 rounded-full bg-emerald-400/10 px-3 py-1 text-xs font-semibold text-emerald-300">
-          <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse-glow" />
+        <p className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-emerald-700">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
           Contribution recorded
         </p>
       </div>
@@ -87,19 +87,21 @@ export default function RegistrationForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="glass-strong rounded-3xl p-6 sm:p-8"
+      className="card-strong rounded-2xl p-6 sm:p-8"
       autoComplete="off"
     >
       <div>
-        <h2 className="text-xl font-extrabold text-white">Create your account</h2>
-        <p className="mt-1 text-xs text-slate-400">
-          Takes under a minute. Signals are captured automatically in the background.
+        <h2 className="font-serif-display text-xl font-semibold text-slate-900">
+          Create your account
+        </h2>
+        <p className="mt-1 text-xs text-slate-500">
+          Signals are captured automatically in the background while you fill this form.
         </p>
       </div>
 
       <div className="mt-6 space-y-4">
         <div>
-          <label htmlFor="fullName" className="block text-xs font-semibold uppercase tracking-wider text-slate-400">
+          <label htmlFor="fullName" className="block text-xs font-semibold uppercase tracking-wider text-slate-500">
             Full Name
           </label>
           <input
@@ -113,12 +115,12 @@ export default function RegistrationForm() {
             placeholder="Jane Doe"
           />
           {fieldErrors.fullName && (
-            <p className="mt-1 text-xs text-red-400">{fieldErrors.fullName}</p>
+            <p className="mt-1 text-xs text-red-600">{fieldErrors.fullName}</p>
           )}
         </div>
 
         <div>
-          <label htmlFor="email" className="block text-xs font-semibold uppercase tracking-wider text-slate-400">
+          <label htmlFor="email" className="block text-xs font-semibold uppercase tracking-wider text-slate-500">
             Email
           </label>
           <input
@@ -131,13 +133,13 @@ export default function RegistrationForm() {
             className="field mt-1.5"
             placeholder="jane@example.com"
           />
-          {fieldErrors.email && <p className="mt-1 text-xs text-red-400">{fieldErrors.email}</p>}
+          {fieldErrors.email && <p className="mt-1 text-xs text-red-600">{fieldErrors.email}</p>}
         </div>
 
         <div>
-          <label htmlFor="studyTask" className="block text-xs font-semibold uppercase tracking-wider text-slate-400">
+          <label htmlFor="studyTask" className="block text-xs font-semibold uppercase tracking-wider text-slate-500">
             Study task{" "}
-            <span className="font-normal normal-case tracking-normal text-slate-500">
+            <span className="font-normal normal-case tracking-normal text-slate-400">
               (optional — only if the researcher gave you one)
             </span>
           </label>
@@ -154,16 +156,16 @@ export default function RegistrationForm() {
           </select>
         </div>
 
-        <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
           <input
             id="consent"
             type="checkbox"
             checked={consentGiven}
             onChange={(e) => setConsentGiven(e.target.checked)}
-            className="mt-0.5 h-4 w-4 shrink-0 rounded border-white/20 bg-transparent text-brand-500 accent-brand-500"
+            className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-brand-600 accent-brand-600"
           />
-          <span className="text-[13px] leading-relaxed text-slate-300">
-            I consent to having my registration behavior, device, and network context
+          <span className="text-[13px] leading-relaxed text-slate-600">
+            I consent to having my registration behavior, device and network context
             data collected and used for MSc Computer Science research on registration
             security and user behavior. I understand no fraud decisions are made from
             this data.
@@ -171,7 +173,7 @@ export default function RegistrationForm() {
         </label>
 
         {errorMessage && (
-          <div className="rounded-xl border border-red-400/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">
+          <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             {errorMessage}
           </div>
         )}
@@ -184,9 +186,9 @@ export default function RegistrationForm() {
           {state === "submitting" ? "Submitting…" : "Register →"}
         </button>
 
-        <p className="text-center text-[11px] leading-relaxed text-slate-500">
-          🔒 Typing rhythm, mouse movement &amp; session timing are captured
-          automatically in the background while you fill this form.
+        <p className="text-center text-[11px] leading-relaxed text-slate-400">
+          Typing rhythm, mouse movement and session timing are captured automatically
+          in the background while you fill this form.
         </p>
       </div>
     </form>
