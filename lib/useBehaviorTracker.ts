@@ -62,6 +62,7 @@ export function useBehaviorTracker() {
   const scrollCount = useRef(0);
   const scrollDistance = useRef(0);
   const lastScrollY = useRef<number | null>(null);
+  const lastScrollCountTime = useRef(0); // debounce: a scroll gesture, not wheel ticks
 
   // Session
   const idleTime = useRef(0);
@@ -122,12 +123,16 @@ export function useBehaviorTracker() {
 
     const handleMouseMove = (e: MouseEvent) => {
       markActivity();
-      mouseMoveCount.current += 1;
       const now = performance.now();
       if (lastMousePos.current) {
         const dx = e.clientX - lastMousePos.current.x;
         const dy = e.clientY - lastMousePos.current.y;
         const dist = Math.sqrt(dx * dx + dy * dy);
+        // Calibration: ignore sub-3px jitter (sensor noise / smoothing) so
+        // distance reflects real travel, not event rate. Also keeps values
+        // comparable to the synthetic training distribution (max ~1400px).
+        if (dist < 3) return;
+        mouseMoveCount.current += 1;
         const dt = now - lastMousePos.current.t || 1;
         mouseDistance.current += dist;
         const velocity = dist / dt;
@@ -152,12 +157,18 @@ export function useBehaviorTracker() {
 
     const handleScroll = () => {
       markActivity();
-      scrollCount.current += 1;
       const y = window.scrollY;
-      if (lastScrollY.current !== null) {
-        scrollDistance.current += Math.abs(y - lastScrollY.current);
-      }
+      const now = performance.now();
+      const delta = lastScrollY.current !== null ? Math.abs(y - lastScrollY.current) : 0;
+      scrollDistance.current += delta;
       lastScrollY.current = y;
+      // Calibration: count scroll *gestures* (debounced ≥350ms + meaningful
+      // travel), not raw wheel/trackpad ticks which fire dozens per second
+      // (observed 249 ticks for a 17s form vs model max ~22 scrolls).
+      if (now - lastScrollCountTime.current >= 350 && delta >= 20) {
+        scrollCount.current += 1;
+        lastScrollCountTime.current = now;
+      }
     };
 
     const handleVisibilityChange = () => {
@@ -237,7 +248,9 @@ export function useBehaviorTracker() {
     // Humans type unevenly; bots are metronomic — a key model feature.
     const typingVariance = (() => {
       const arr = flightTimes.current;
-      if (arr.length < 2) return null;
+      // Calibration: variance from very few flights (e.g. 7) is an outlier
+      // (observed 905 vs model max 600) — leave null for training imputation.
+      if (arr.length < 8) return null;
       const mean = arr.reduce((a, b) => a + b, 0) / arr.length;
       const variance = arr.reduce((a, b) => a + (b - mean) * (b - mean), 0) / arr.length;
       return Math.sqrt(variance);
