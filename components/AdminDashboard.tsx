@@ -71,7 +71,8 @@ export default function AdminDashboard() {
   const [loading, setLoading] = useState(false);
   const [savingId, setSavingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
-  const [exportBust, setExportBust] = useState(0); // cache-bust for Excel link
+  const [downloading, setDownloading] = useState(false);
+  const [downloadedRows, setDownloadedRows] = useState<number | null>(null);
 
   const load = useCallback(async (t: string) => {
     setLoading(true);
@@ -93,7 +94,6 @@ export default function AdminDashboard() {
         // Never keep a stale list silently — surface it.
         setError(`Recent list failed to load (HTTP ${recentRes.status}). Stats may still be fresh.`);
       }
-      setExportBust(Date.now());
       window.localStorage.setItem(TOKEN_STORAGE_KEY, t);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load stats.");
@@ -117,6 +117,47 @@ export default function AdminDashboard() {
     const t = setInterval(() => load(token), 15000);
     return () => clearInterval(t);
   }, [token, load]);
+
+  /**
+   * Download the Excel export as freshly-fetched bytes.
+   * Fetching as a blob (rather than navigating to the URL) guarantees the
+   * browser never serves a cached copy, and the filename is taken from the
+   * server (it contains the exact row count).
+   */
+  async function downloadExcel() {
+    setDownloading(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/admin/export?_=${Date.now()}`, {
+        headers: { "x-admin-token": token },
+        cache: "no-store",
+      });
+      if (!res.ok) throw new Error(`Export failed (HTTP ${res.status})`);
+
+      const rowsHeader = res.headers.get("x-export-rows");
+      const rows = rowsHeader !== null ? Number(rowsHeader) : null;
+
+      const disposition = res.headers.get("content-disposition") ?? "";
+      const match = /filename="([^"]+)"/.exec(disposition);
+      const filename = match?.[1] ?? "regtrust_registrations.xlsx";
+
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+
+      setDownloadedRows(rows);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not download the Excel export.");
+    } finally {
+      setDownloading(false);
+    }
+  }
 
   async function deleteRegistrationRow(row: RecentRow) {
     const ok = window.confirm(
@@ -216,12 +257,21 @@ export default function AdminDashboard() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <a href={`/api/admin/export?token=${encodeURIComponent(token)}&_=${exportBust}`} className="btn-primary-blue text-sm">
-            ↓ Download Excel (.xlsx)
-          </a>
+          <button
+            onClick={downloadExcel}
+            disabled={downloading}
+            className="btn-primary-blue text-sm disabled:opacity-60"
+          >
+            {downloading ? "Preparing…" : "↓ Download Excel (.xlsx)"}
+          </button>
           {stats && (
             <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-800">
-              {stats.totalRegistrations} rows in database → Excel will contain {stats.totalRegistrations}
+              Live in Supabase: {stats.totalRegistrations} rows
+            </span>
+          )}
+          {downloadedRows !== null && (
+            <span className="rounded-full border border-brand-200 bg-brand-50 px-3 py-1.5 text-xs font-bold text-brand-700">
+              ✓ Just downloaded {downloadedRows} rows
             </span>
           )}
           <button onClick={() => load(token)} className="btn-quiet text-sm">

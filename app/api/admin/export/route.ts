@@ -95,18 +95,22 @@ export async function GET(req: NextRequest) {
     ws.sheetProperties = { tabColor: { rgb: "3766FF" } };
 
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Registrations");
+    // Sheet tab shows the exact row count, so the file itself proves how many
+    // rows it contains (an older file is instantly identifiable).
+    XLSX.utils.book_append_sheet(wb, ws, `Registrations (${registrations.length})`);
 
     // Summary sheet: counts by label / browser / country
+    const exportedAt = new Date().toISOString();
     const summary: unknown[][] = [
       ["Metric", "Value"],
       ["Total registrations", registrations.length],
+      ["Exported at (UTC)", exportedAt],
+      ["Source", "Supabase Postgres (live query at download time)"],
       ["Labelled", registrations.filter((r) => r.label).length],
       ["Unlabelled", registrations.filter((r) => !r.label).length],
       ["Disposable emails", registrations.filter((r) => r.isDisposableEmail).length],
       ["Headless browsers", registrations.filter((r) => r.headlessBrowser).length],
       ["WebDriver detected", registrations.filter((r) => r.webdriverDetected).length],
-      ["Exported at (UTC)", new Date().toISOString()],
     ];
     const sws = XLSX.utils.aoa_to_sheet(summary);
     sws["!cols"] = [{ wch: 26 }, { wch: 32 }];
@@ -130,6 +134,7 @@ export async function GET(req: NextRequest) {
         "Cache-Control": "no-store, no-cache, must-revalidate",
         "Pragma": "no-cache",
         "Expires": "0",
+        "X-Export-Rows": String(registrations.length),
       },
     });
   } catch (err) {
