@@ -41,27 +41,25 @@ interface Pt {
   y: number;
 }
 
-const CONFETTI_COLORS = ["#2145f5", "#f59e0b", "#ffd76a", "#0f172a", "#38bdf8"];
-const CONFETTI = Array.from({ length: 38 }, (_, i) => {
-  // Deterministic pseudo-random spread — same burst every render.
+// A few subtle gold particles on landing — premium and understated.
+const PARTICLE_COLORS = ["#f59e0b", "#ffd76a", "#d97706"];
+const PARTICLES = Array.from({ length: 10 }, (_, i) => {
   const rand = (seed: number) => {
     const v = Math.sin(seed * 127.1 + i * 311.7) * 43758.5453;
     return v - Math.floor(v);
   };
   return {
-    angle: (360 / 38) * i + rand(1) * 14,
-    dist: 72 + rand(2) * 118,
-    size: 5 + rand(3) * 6,
-    spin: 240 + rand(4) * 520,
-    delay: rand(5) * 90,
-    color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
-    round: i % 3 === 0,
+    angle: (360 / 10) * i + rand(1) * 22,
+    dist: 34 + rand(2) * 40,
+    size: 3 + rand(3) * 2.5,
+    delay: rand(5) * 120,
+    color: PARTICLE_COLORS[i % PARTICLE_COLORS.length],
   };
 });
-const SPARKS = Array.from({ length: 10 }, (_, i) => i);
+const SPARKS = Array.from({ length: 6 }, (_, i) => i);
 
-const POP_MS = 360;
-const RIDE_MS = 2450;
+const INTRO_MS = 320;
+const GLIDE_MS = 2000;
 
 function sameName(a: string, b: string): boolean {
   return a.trim().toLowerCase() === b.trim().toLowerCase();
@@ -90,68 +88,34 @@ function splineSegments(pts: Pt[]): string {
 }
 
 /**
- * Roller-coaster track from the form to the founder's slot (document
- * coordinates): lift hill, big S-curves, a full loop-the-loop in the
- * middle (when there's vertical room), then a final swing that stops
- * exactly in the slot.
+ * Elegant glide line from the form to the founder's slot (document
+ * coordinates): one thin, smooth S-curve — no loop, no flipping.
+ * The name stays upright and readable for the whole journey.
  */
-function buildCoasterPath(start: Pt, target: Pt, vw: number): string {
-  const D = target.y - start.y;
-  const margin = clamp(vw * 0.2, 72, 170);
-  const cx = (x: number) => clamp(x, margin, vw - margin);
+function buildGlidePath(start: Pt, target: Pt, vw: number): string {
+  const D = Math.max(0, target.y - start.y);
+  const margin = clamp(vw * 0.16, 56, 150);
+  const cx = (x: number) => clamp(x, margin, Math.max(margin, vw - margin));
   const midX = (start.x + target.x) / 2;
-
-  if (D < 300) {
-    // Slot is close — one clean S-curve, no loop.
-    const amp = clamp(vw * 0.22, 50, 180);
-    const dir = target.x >= start.x ? 1 : -1;
-    const pts: Pt[] = [
-      start,
-      { x: cx(midX + dir * amp), y: start.y + D * 0.35 },
-      { x: cx(midX - dir * amp * 0.7), y: start.y + D * 0.7 },
-      target,
-    ];
-    return `M ${start.x} ${start.y}${splineSegments(pts)}`;
-  }
-
-  const amp = clamp(vw * 0.3, 76, 300);
-  const dir = start.x <= vw / 2 ? 1 : -1;
-  const R = clamp(Math.min(D * 0.105, vw * 0.17), 42, 96);
-  const loopCx = cx(midX - dir * amp * 0.25);
-  const loopCy = start.y + D * 0.52;
-  const loopBottom: Pt = { x: loopCx, y: loopCy + R };
-  // Enter the loop travelling opposite `dir`; sweep keeps that direction.
-  const sweep = dir > 0 ? 1 : 0;
-
-  const pre: Pt[] = [
+  // Gentle sideways sway, scaled to the room available.
+  const amp = clamp(Math.min(vw * 0.15, D * 0.22), 0, 150);
+  const dir = target.x >= start.x ? 1 : -1;
+  const pts: Pt[] = [
     start,
-    { x: cx(start.x + dir * amp * 0.55), y: start.y + D * 0.09 }, // lift hill
-    { x: cx(midX - dir * amp * 0.78), y: start.y + D * 0.2 }, // crest
-    { x: cx(midX + dir * amp * 0.88), y: start.y + D * 0.35 }, // big drop swing
-    loopBottom,
-  ];
-  const post: Pt[] = [
-    loopBottom,
-    { x: cx(midX - dir * amp * 0.88), y: start.y + D * 0.72 }, // out of the loop
-    { x: cx(midX + dir * amp * 0.6), y: start.y + D * 0.86 }, // last swing
-    { x: target.x, y: target.y - Math.min(96, D * 0.09) }, // brake run
+    { x: cx(midX + dir * amp), y: start.y + D * 0.3 },
+    { x: cx(midX - dir * amp * 0.72), y: start.y + D * 0.6 },
+    { x: cx(target.x + dir * amp * 0.18), y: start.y + D * 0.85 },
     target,
   ];
-
-  return (
-    `M ${start.x} ${start.y}${splineSegments(pre)}` +
-    ` A ${R} ${R} 0 1 ${sweep} ${loopCx} ${(loopCy - R).toFixed(1)}` +
-    ` A ${R} ${R} 0 1 ${sweep} ${loopBottom.x} ${loopBottom.y.toFixed(1)}` +
-    splineSegments(post)
-  );
+  return `M ${start.x} ${start.y}${splineSegments(pts)}`;
 }
 
 /**
  * RegTrust Founders Wall.
  * Simple names only — no initials, no labels, no numbers, no cap.
  * Every genuine registrant's full name takes its place in registration
- * order. On a fresh registration the name rides a roller-coaster track
- * from the form, loops, stops in its slot, and celebrates.
+ * order. On a fresh registration the name glides smoothly along an
+ * elegant line from the form into its slot — upright, never flipping.
  */
 export default function HeroesWall() {
   const [wall, setWall] = useState<WallData | null>(null);
@@ -177,7 +141,7 @@ export default function HeroesWall() {
     timersRef.current.push(setTimeout(fn, ms));
   }, []);
 
-  const stopRide = useCallback(() => {
+  const stopGlide = useCallback(() => {
     if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
     rafRef.current = null;
   }, []);
@@ -199,127 +163,96 @@ export default function HeroesWall() {
     load();
   }, [load]);
 
-  /** Animate the name along the track with coaster physics + camera follow. */
-  const runRide = useCallback(
-    (r: Ride, onLand: () => void) => {
-      const rail = railRef.current;
-      const chip = chipRef.current;
-      if (!rail || !chip) {
-        onLand();
+  /**
+   * Glide the name along the line: buttery easeInOutCubic, upright the
+   * whole way (at most a whisper of tilt), camera following smoothly.
+   */
+  const runGlide = useCallback((r: Ride, onLand: () => void) => {
+    const rail = railRef.current;
+    const chip = chipRef.current;
+    if (!rail || !chip) {
+      onLand();
+      return;
+    }
+    const total = rail.getTotalLength();
+    const easeInOutCubic = (t: number) =>
+      t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+    const setDraw = (frac: number) => {
+      const offset = String(total * (1 - clamp(frac, 0, 1)));
+      rail.style.strokeDashoffset = offset;
+      if (glowRef.current) glowRef.current.style.strokeDashoffset = offset;
+    };
+    rail.style.strokeDasharray = String(total);
+    rail.style.opacity = "1";
+    if (glowRef.current) {
+      glowRef.current.style.strokeDasharray = String(total);
+      glowRef.current.style.opacity = "1";
+    }
+    setDraw(0);
+
+    let startedAt: number | null = null;
+    let lastScroll: number | null = null;
+    let tilt = 0;
+
+    const frame = (now: number) => {
+      if (startedAt === null) startedAt = now;
+      const elapsed = now - startedAt;
+
+      if (elapsed < INTRO_MS) {
+        // Name fades/scales in gently at the form; line starts drawing.
+        const t = clamp(elapsed / INTRO_MS, 0, 1);
+        const e = 1 - Math.pow(1 - t, 3);
+        chip.style.transform =
+          `translate(${r.startX}px, ${r.startY}px) translate(-50%, -50%) ` +
+          `scale(${(0.94 + 0.06 * e).toFixed(3)})`;
+        chip.style.opacity = String(e);
+        setDraw(0.16 * e);
+        rafRef.current = requestAnimationFrame(frame);
         return;
       }
-      const total = rail.getTotalLength();
 
-      // Speed profile: slow on climbs / loop top, fast on drops and at
-      // the bottom, braking into the slot. Precompute time→length table.
-      const SAMPLES = 260;
-      const pts: Pt[] = [];
-      for (let i = 0; i <= SAMPLES; i++) {
-        const p = rail.getPointAtLength((i / SAMPLES) * total);
-        pts.push({ x: p.x, y: p.y });
+      const glideT = clamp((elapsed - INTRO_MS) / GLIDE_MS, 0, 1);
+      const eased = easeInOutCubic(glideT);
+      const len = eased * total;
+      const p = rail.getPointAtLength(len);
+      const ahead = rail.getPointAtLength(Math.min(total, len + 6));
+      const behind = rail.getPointAtLength(Math.max(0, len - 6));
+      // Gentle tilt only — max ~6°, easing to 0 at both ends. Never flips.
+      const segLen = Math.max(1, Math.hypot(ahead.x - behind.x, ahead.y - behind.y));
+      const tiltTarget =
+        clamp(((ahead.x - behind.x) / segLen) * 9, -6, 6) *
+        Math.sin(Math.PI * glideT);
+      tilt += (tiltTarget - tilt) * 0.08;
+
+      chip.style.transform =
+        `translate(${p.x}px, ${p.y}px) translate(-50%, -50%) ` +
+        `rotate(${tilt.toFixed(2)}deg)`;
+      chip.style.opacity = "1";
+      // Line draws itself just ahead of the name, completing on landing.
+      setDraw(Math.min(1, eased + 0.14 * (1 - eased)));
+
+      // Camera follows smoothly (lerped) so the glide stays in view.
+      const maxScroll = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      const desired = clamp(p.y - window.innerHeight * 0.46, 0, maxScroll);
+      if (lastScroll === null) lastScroll = window.scrollY;
+      lastScroll += (desired - lastScroll) * 0.085;
+      if (Math.abs(desired - window.scrollY) > 1) {
+        window.scrollTo(0, lastScroll);
       }
-      const minY = Math.min(...pts.map((p) => p.y));
-      const maxY = Math.max(...pts.map((p) => p.y));
-      const cumTime: number[] = [0];
-      for (let i = 1; i <= SAMPLES; i++) {
-        const ds = total / SAMPLES;
-        const dy = pts[i].y - pts[i - 1].y;
-        const depth = (pts[i].y - minY) / Math.max(1, maxY - minY);
-        let v = 0.52 + 0.85 * depth + 0.3 * (dy / Math.max(1, ds));
-        const frac = i / SAMPLES;
-        if (frac < 0.045) v *= 0.55 + (frac / 0.045) * 0.45; // launch ramp
-        if (frac > 0.9) v *= 1 - ((frac - 0.9) / 0.1) * 0.62; // brakes
-        v = clamp(v, 0.3, 1.55);
-        cumTime.push(cumTime[i - 1] + ds / v);
+
+      if (glideT < 1) {
+        rafRef.current = requestAnimationFrame(frame);
+      } else {
+        rafRef.current = null;
+        onLand();
       }
-      const totalTime = cumTime[SAMPLES];
-      const lengthAt = (t: number): number => {
-        const target = t * totalTime;
-        let lo = 0;
-        let hi = SAMPLES;
-        while (lo < hi) {
-          const mid = (lo + hi) >> 1;
-          if (cumTime[mid] < target) lo = mid + 1;
-          else hi = mid;
-        }
-        const i = Math.max(1, lo);
-        const span = cumTime[i] - cumTime[i - 1] || 1;
-        const f = (target - cumTime[i - 1]) / span;
-        return ((i - 1 + f) / SAMPLES) * total;
-      };
-
-      const setDraw = (frac: number) => {
-        const offset = String(total * (1 - clamp(frac, 0, 1)));
-        rail.style.strokeDashoffset = offset;
-        if (glowRef.current) glowRef.current.style.strokeDashoffset = offset;
-      };
-      rail.style.strokeDasharray = String(total);
-      if (glowRef.current) glowRef.current.style.strokeDasharray = String(total);
-      setDraw(0);
-
-      let prevAngle = 0;
-      let startedAt: number | null = null;
-      let lastScroll: number | null = null;
-
-      const frame = (now: number) => {
-        if (startedAt === null) startedAt = now;
-        const elapsed = now - startedAt;
-
-        if (elapsed < POP_MS) {
-          // Name pops out of the form; track starts drawing ahead.
-          const t = elapsed / POP_MS;
-          const scale = 0.6 + 0.52 * Math.sin(Math.min(1, t) * Math.PI * 0.62);
-          chip.style.transform =
-            `translate(${r.startX}px, ${r.startY}px) translate(-50%, -50%) ` +
-            `scale(${scale.toFixed(3)})`;
-          chip.style.opacity = String(Math.min(1, t * 2.2));
-          setDraw(0.34 * t);
-          rafRef.current = requestAnimationFrame(frame);
-          return;
-        }
-
-        const rideT = clamp((elapsed - POP_MS) / RIDE_MS, 0, 1);
-        const len = lengthAt(rideT);
-        const p = rail.getPointAtLength(len);
-        const ahead = rail.getPointAtLength(Math.min(total, len + 5));
-        const behind = rail.getPointAtLength(Math.max(0, len - 5));
-        let angle =
-          (Math.atan2(ahead.y - behind.y, ahead.x - behind.x) * 180) /
-          Math.PI;
-        // Unwrap so the loop-the-loop rotates smoothly through 360°.
-        while (angle - prevAngle > 180) angle -= 360;
-        while (angle - prevAngle < -180) angle += 360;
-        prevAngle = angle;
-
-        chip.style.transform =
-          `translate(${p.x}px, ${p.y}px) translate(-50%, -50%) ` +
-          `rotate(${angle.toFixed(1)}deg)`;
-        chip.style.opacity = "1";
-        setDraw(Math.min(1, len / total + 0.16));
-
-        // Camera follows the car down the page.
-        const maxScroll = Math.max(
-          0,
-          document.documentElement.scrollHeight - window.innerHeight
-        );
-        const desired = clamp(p.y - window.innerHeight * 0.44, 0, maxScroll);
-        if (lastScroll === null) lastScroll = window.scrollY;
-        lastScroll += (desired - lastScroll) * 0.14;
-        if (Math.abs(desired - window.scrollY) > 1) {
-          window.scrollTo(0, lastScroll);
-        }
-
-        if (rideT < 1) {
-          rafRef.current = requestAnimationFrame(frame);
-        } else {
-          rafRef.current = null;
-          onLand();
-        }
-      };
-      rafRef.current = requestAnimationFrame(frame);
-    },
-    []
-  );
+    };
+    rafRef.current = requestAnimationFrame(frame);
+  }, []);
 
   useEffect(() => {
     const onRegistered = (event: Event) => {
@@ -332,14 +265,14 @@ export default function HeroesWall() {
 
       timersRef.current.forEach(clearTimeout);
       timersRef.current = [];
-      stopRide();
+      stopGlide();
       setCelebrate(false);
       setRide(null);
       setRideFading(false);
 
       // Optimistic slot at the end of the list — the newest name always
       // lands below everyone who came before. The slot waits empty
-      // (dashed) while the name rides; reconciled with the server list
+      // (soft placeholder) while the name glides; reconciled with the server list
       // after landing. If the fetch fails, this entry stays.
       const newIndex = foundersRef.current.length;
       setWall((prev) => ({
@@ -365,8 +298,8 @@ export default function HeroesWall() {
         setPending(null);
         setCelebrate(true);
         later(reconcile, 900);
-        later(() => setCelebrate(false), 2800);
-        later(() => setHighlight(null), 6500);
+        later(() => setCelebrate(false), 2000);
+        later(() => setHighlight(null), 5200);
       };
 
       const reducedMotion = window.matchMedia(
@@ -406,7 +339,7 @@ export default function HeroesWall() {
             const docH = document.documentElement.scrollHeight;
             const rideData: Ride = {
               name,
-              pathD: buildCoasterPath(start, target, window.innerWidth),
+              pathD: buildGlidePath(start, target, window.innerWidth),
               docW,
               docH,
               startX: start.x,
@@ -416,23 +349,23 @@ export default function HeroesWall() {
               index: newIndex,
             };
             setRide(rideData);
-            // Let the overlay mount, then ride.
+            // Let the overlay mount, then glide.
             later(() => {
-              runRide(rideData, () => {
-                // CRAZY landing: name stops in its slot, track fades,
-                // confetti + rings + shine burst from the slot.
+              runGlide(rideData, () => {
+                // Smooth landing: name settles in its slot, line fades,
+                // soft gold glow + one ring + shine from the slot.
                 finish();
                 setRideFading(true);
                 const chip = chipRef.current;
                 if (chip) {
                   chip.style.transition =
-                    "transform 0.34s ease, opacity 0.34s ease";
+                    "transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease";
                   chip.style.opacity = "0";
                 }
                 later(() => {
                   setRide(null);
                   setRideFading(false);
-                }, 650);
+                }, 700);
               });
             }, 60);
           } catch {
@@ -452,9 +385,9 @@ export default function HeroesWall() {
     return () => {
       window.removeEventListener("regtrust:registered", onRegistered);
       timersRef.current.forEach(clearTimeout);
-      stopRide();
+      stopGlide();
     };
-  }, [load, later, runRide, stopRide]);
+  }, [load, later, runGlide, stopGlide]);
 
   return (
     <div
@@ -471,8 +404,8 @@ export default function HeroesWall() {
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-slate-500">
           The real humans who helped build RegTrust, in the order they
-          joined. Register above and watch your name ride the roller
-          coaster into its place.
+          joined. Register above and watch your name glide into its
+          place on the wall.
         </p>
       </div>
 
@@ -486,8 +419,8 @@ export default function HeroesWall() {
             Be the first name on this wall
           </p>
           <p className="mx-auto mt-1.5 max-w-sm text-sm leading-relaxed text-slate-500">
-            Register above and your name will ride the roller coaster
-            straight into its place on the Founders Wall.
+            Register above and your name will glide smoothly into its
+            place on the Founders Wall.
           </p>
         </div>
       ) : (
@@ -504,7 +437,7 @@ export default function HeroesWall() {
                 }}
                 className={`relative flex h-full min-w-0 items-center justify-center rounded-2xl border px-4 py-4 text-center shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition duration-300 motion-safe:hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-12px_rgba(15,23,42,0.18)] ${
                   isPending
-                    ? "animate-pulse border-dashed border-brand-300 bg-brand-50/60"
+                    ? "border-brand-200 bg-brand-50/60"
                     : celebrating
                       ? "founder-celebrate border-brand-300 bg-brand-50"
                       : isNew
@@ -522,8 +455,8 @@ export default function HeroesWall() {
 
                 {celebrating && (
                   <>
-                    {/* Expanding glow rings */}
-                    {[0, 1, 2].map((r) => (
+                    {/* One soft expanding glow ring */}
+                    {[0].map((r) => (
                       <span
                         key={`ring-${r}`}
                         className="founder-ring"
@@ -535,24 +468,23 @@ export default function HeroesWall() {
                     <span className="founder-shine-wrap" aria-hidden="true">
                       <span className="founder-shine" />
                     </span>
-                    {/* Confetti + sparkle burst */}
+                    {/* Subtle gold particles + sparkles */}
                     <span
                       className="pointer-events-none absolute left-1/2 top-1/2 z-20"
                       aria-hidden="true"
                     >
-                      {CONFETTI.map((c, ci) => (
+                      {PARTICLES.map((c, ci) => (
                         <span
-                          key={`confetti-${ci}`}
-                          className="founder-confetti"
+                          key={`particle-${ci}`}
+                          className="founder-particle"
                           style={
                             {
-                              width: c.round ? c.size : c.size * 0.62,
-                              height: c.round ? c.size : c.size * 1.5,
-                              borderRadius: c.round ? "9999px" : "2px",
+                              width: c.size,
+                              height: c.size,
+                              borderRadius: "9999px",
                               backgroundColor: c.color,
-                              "--confetti-angle": `${c.angle}deg`,
-                              "--confetti-dist": `${c.dist}px`,
-                              "--confetti-spin": `${c.spin}deg`,
+                              "--particle-angle": `${c.angle}deg`,
+                              "--particle-dist": `${c.dist}px`,
                               animationDelay: `${c.delay}ms`,
                             } as CSSProperties
                           }
@@ -565,7 +497,7 @@ export default function HeroesWall() {
                           style={
                             {
                               "--spark-angle": `${(360 / SPARKS.length) * s}deg`,
-                              "--spark-delay": `${(s % 4) * 45}ms`,
+                              "--spark-delay": `${(s % 3) * 60}ms`,
                             } as CSSProperties
                           }
                         />
@@ -583,12 +515,12 @@ export default function HeroesWall() {
         Full names shown with consent. Emails are never public.
       </p>
 
-      {/* Roller-coaster overlay (document coordinates, above everything) */}
+      {/* Glide overlay (document coordinates, above everything) */}
       {ride &&
         createPortal(
           <div
             aria-hidden="true"
-            className="coaster-overlay"
+            className="glide-overlay"
             style={{
               width: ride.docW,
               height: ride.docH,
@@ -603,51 +535,43 @@ export default function HeroesWall() {
               fill="none"
             >
               <defs>
-                <linearGradient id="coaster-rail" x1="0" y1="0" x2="0" y2="1">
+                <linearGradient id="glide-line" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor="#3766ff" />
                   <stop offset="55%" stopColor="#2145f5" />
                   <stop offset="100%" stopColor="#f59e0b" />
                 </linearGradient>
               </defs>
-              {/* Track ties */}
-              <path
-                d={ride.pathD}
-                stroke="rgba(15,23,42,0.10)"
-                strokeWidth="11"
-                strokeDasharray="2 15"
-                strokeLinecap="round"
-              />
-              {/* Glow under the rail */}
+              {/* Soft glow under the line */}
               <path
                 ref={glowRef}
                 d={ride.pathD}
-                stroke="rgba(55,102,255,0.28)"
-                strokeWidth="10"
+                stroke="rgba(55,102,255,0.16)"
+                strokeWidth="7"
                 strokeLinecap="round"
+                style={{ opacity: 0 }}
               />
-              {/* The rail itself — draws ahead of the car */}
+              {/* The line itself — draws just ahead of the name */}
               <path
                 ref={railRef}
                 d={ride.pathD}
-                stroke="url(#coaster-rail)"
-                strokeWidth="3.5"
+                stroke="url(#glide-line)"
+                strokeWidth="2.5"
                 strokeLinecap="round"
-                className="coaster-rail"
+                className="glide-line"
+                style={{ opacity: 0 }}
               />
             </svg>
 
-            {/* The car: just the simple name */}
+            {/* Just the simple name, gliding upright */}
             <div
               ref={chipRef}
-              className="coaster-car"
+              className="glide-chip"
               style={{
-                transform: `translate(${ride.startX}px, ${ride.startY}px) translate(-50%, -50%) scale(0.6)`,
+                transform: `translate(${ride.startX}px, ${ride.startY}px) translate(-50%, -50%) scale(0.94)`,
                 opacity: 0,
               }}
             >
               <span className="block truncate">{ride.name}</span>
-              <span className="coaster-wheel left-[22%]" />
-              <span className="coaster-wheel right-[22%]" />
             </div>
           </div>,
           document.body

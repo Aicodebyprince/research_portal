@@ -1,6 +1,24 @@
 # RegTrust Founders Wall — what changed & how to deploy
 
-**v4 (27 Dec 2026, Prince's call): simple name only + roller coaster.**
+**v5 (27 Dec 2026, Prince's call): professional, smooth, premium — no flip.**
+The roller coaster is gone. After Register and the brief
+"You're in, <Name>!", one thin elegant line (blue→gold gradient, soft
+glow) draws itself from the form to the person's waiting slot in a
+gentle S-curve, and the simple name — clean white pill, navy text,
+soft shadow, subtle gold ring — **glides** along it, upright and
+readable the whole way (at most a ~6° whisper of tilt, easing to 0;
+never loops, never flips, no wheels). Motion is buttery
+`easeInOutCubic` over ~2s with a smoothly lerped camera follow.
+Landing is a smooth stop exactly in the slot: slot settles 1.04→1,
+soft gold glow pulse, ONE expanding ring, a gentle shine sweep and a
+few subtle gold particles/sparkles — no confetti blast. Copy now says
+"watch your name glide into its place". Everything else unchanged:
+simple full name only (no initials, no labels, no crown), one consent
+checkbox with exact text, no numbers/counts/cap, phone 1 column,
+laptop many names per row, API/data unchanged, no SQL to run.
+`prefers-reduced-motion`: scroll + highlight only.
+
+**v4 (27 Dec 2026, superseded by v5): simple name only + roller coaster.**
 Wall entries are now JUST the person's full name, centred in a clean
 pill — no initials avatar (no "PS"), no "Founder" label, no
 "First Founder", no crown. Everyone looks the same; order still puts
@@ -47,8 +65,8 @@ however many people register, all their names are on the wall.
 - **Simple full name only, no numbers.** No Founding-30 limit, no
   progress bar, no spots left, no Hero numbers, no medals/ranks, no
   initials, no labels anywhere in the UI (v4).
-- **Roller-coaster animation (v4, JS/CSS only, no new deps).** See the
-  v4 note at the top. If the wall fetch fails, the thank-you screen
+- **Smooth glide animation (v5, JS/CSS only, no new deps).** See the
+  v5 note at the top. If the wall fetch fails, the thank-you screen
   still shows and the name is added optimistically, then reconciled
   with the server list.
 - **Who appears.** Server-side: genuine public registrations get
@@ -95,8 +113,8 @@ No new environment variables. Existing ones stay:
 2. **Deploy the code** (push to `Aicodebyprince/research_portal`, let
    Vercel deploy). No env var changes.
 3. **Test:** open the portal → Founders Wall shows "Be the first name
-   on this wall" → register → "You're in!" → your name rides the roller
-   coaster and lands in the wall with confetti. (Test registration is a real
+   on this wall" → register → "You're in!" → your name glides smoothly
+   along the line and settles into the wall. (Test registration is a real
    row; deleting it in /admin removes it from the wall.)
 4. **Then invite people** with the simple message.
 
