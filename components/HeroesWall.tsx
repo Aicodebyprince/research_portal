@@ -195,7 +195,7 @@ export default function HeroesWall() {
   const rafRef = useRef<number | null>(null);
   const writeCharsRef = useRef<Array<HTMLSpanElement | null>>([]);
   const writeWrapRef = useRef<HTMLSpanElement>(null);
-  const writeInkRef = useRef<SVGPathElement>(null);
+  const writeInkRef = useRef<HTMLSpanElement>(null);
   const penRef = useRef<HTMLDivElement>(null);
 
   const founders = wall?.founders ?? [];
@@ -304,7 +304,7 @@ export default function HeroesWall() {
         g.el.style.opacity = "0";
         g.el.style.filter = "blur(3px)";
       });
-      if (ink) ink.style.strokeDashoffset = "100";
+      if (ink) ink.style.transform = "scaleX(0)";
 
       let startedAt: number | null = null;
       let rotation = -10;
@@ -362,7 +362,7 @@ export default function HeroesWall() {
           });
           // Underline stays undrawn while the name is being written —
           // the pen draws it afterwards, as its own stroke.
-          if (ink) ink.style.strokeDashoffset = "100";
+          if (ink) ink.style.transform = "scaleX(0)";
         } else if (elapsed < ENTER_MS + writeMs + RETURN_MS) {
           // Name finished crisp; pen lifts and arcs back to the start,
           // underneath the name, ready to draw the underline.
@@ -384,7 +384,7 @@ export default function HeroesWall() {
             s.el.style.opacity = "1";
             s.el.style.filter = "blur(0px)";
           });
-          if (ink) ink.style.strokeDashoffset = "100";
+          if (ink) ink.style.transform = "scaleX(0)";
         } else if (
           elapsed <
           ENTER_MS + writeMs + RETURN_MS + UNDERLINE_MS
@@ -410,7 +410,7 @@ export default function HeroesWall() {
             s.el.style.filter = "blur(0px)";
           });
           if (ink) {
-            ink.style.strokeDashoffset = String(100 - e * 100);
+            ink.style.transform = `scaleX(${e})`;
           }
         } else if (elapsed < total) {
           // Underline drawn; pen lifts away with a small flourish.
@@ -430,7 +430,7 @@ export default function HeroesWall() {
             s.el.style.opacity = "1";
             s.el.style.filter = "blur(0px)";
           });
-          if (ink) ink.style.strokeDashoffset = "0";
+          if (ink) ink.style.transform = "scaleX(1)";
         } else {
           rafRef.current = null;
           onDone();
@@ -618,7 +618,7 @@ export default function HeroesWall() {
                     the name's width and never wraps mid-name. */}
                 <span
                   ref={isWriting ? writeWrapRef : undefined}
-                  className="relative inline-block w-fit max-w-full whitespace-nowrap"
+                  className="relative inline-block w-fit max-w-full shrink-0 whitespace-nowrap"
                 >
                   <span
                     className={`handwriting block whitespace-nowrap leading-[1.15] transition-[opacity,text-shadow] duration-500 ${
@@ -637,33 +637,12 @@ export default function HeroesWall() {
                       Hidden only while the slot is still pending (the
                       writing layer draws its own copy in sync). */}
                   {!isPending && (
-                    <svg
-                      className={`founder-underline pointer-events-none absolute -bottom-[4px] left-0 h-[9px] w-full overflow-visible ${
+                    <span
+                      aria-hidden="true"
+                      className={`founder-underline pointer-events-none absolute -bottom-[3px] left-0 right-0 block h-[2.5px] w-full rounded-full ${
                         isNew ? "founder-underline-new" : ""
                       }`}
-                      viewBox="0 0 100 9"
-                      preserveAspectRatio="none"
-                      aria-hidden="true"
-                    >
-                      <defs>
-                        <linearGradient id={`ink-underline-${i}`} x1="0" y1="0" x2="1" y2="0">
-                          <stop offset="0%" stopColor="#f59e0b" />
-                          <stop offset="55%" stopColor="#d97706" />
-                          <stop offset="100%" stopColor="#b45309" />
-                        </linearGradient>
-                      </defs>
-                      <path
-                        d="M1 5 C 30 3.2, 70 6.8, 99 4.2"
-                        fill="none"
-                        stroke={`url(#ink-underline-${i})`}
-                        strokeWidth="2.2"
-                        strokeLinecap="round"
-                        vectorEffect="non-scaling-stroke"
-                        pathLength={100}
-                        strokeDasharray={100}
-                        strokeDashoffset={0}
-                      />
-                    </svg>
+                    />
                   )}
 
                   {/* Pen-writing layer: letter-by-letter handwriting,
@@ -695,32 +674,12 @@ export default function HeroesWall() {
                               copy, so there is zero jump when the
                               writing layer hands over. Undrawn until
                               the pen's underline stroke. */}
-                          <svg
-                            className="absolute -bottom-[4px] left-0 h-[9px] w-full overflow-visible"
-                            viewBox="0 0 100 9"
-                            preserveAspectRatio="none"
+                          <span
+                            ref={writeInkRef}
                             aria-hidden="true"
-                          >
-                            <defs>
-                              <linearGradient id="ink-flourish" x1="0" y1="0" x2="1" y2="0">
-                                <stop offset="0%" stopColor="#f59e0b" />
-                                <stop offset="55%" stopColor="#d97706" />
-                                <stop offset="100%" stopColor="#b45309" />
-                              </linearGradient>
-                            </defs>
-                            <path
-                              ref={writeInkRef}
-                              d="M1 5 C 30 3.2, 70 6.8, 99 4.2"
-                              fill="none"
-                              stroke="url(#ink-flourish)"
-                              strokeWidth="2.2"
-                              strokeLinecap="round"
-                              vectorEffect="non-scaling-stroke"
-                              pathLength={100}
-                              strokeDasharray={100}
-                              strokeDashoffset={100}
-                            />
-                          </svg>
+                            className="founder-underline pointer-events-none absolute -bottom-[3px] left-0 right-0 block h-[2.5px] w-full origin-left rounded-full"
+                            style={{ transform: "scaleX(0)" }}
+                          />
                         </span>
                       </span>
                       <div

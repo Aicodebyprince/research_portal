@@ -226,14 +226,15 @@ select.field option {
    one person (name + surname grouped). Soft gold ink, never fades out.
    The pen draws it after writing the name; the newest name's line
    settles from bright gold to the same softer gold as everyone else. */
-.founder-underline path {
+.founder-underline {
   opacity: 0.78;
+  background: linear-gradient(90deg, #f59e0b 0%, #d97706 55%, #b45309 100%);
 }
 @keyframes founderUnderlineSettle {
   0% { opacity: 1; }
   100% { opacity: 0.78; }
 }
-.founder-underline-new path {
+.founder-underline-new {
   animation: founderUnderlineSettle 5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -323,7 +324,7 @@ select.field option {
   .pen-ink-dot,
   .founder-pop,
   .founder-celebrate,
-  .founder-underline-new path,
+  .founder-underline-new,
   .founder-particle,
   .founder-spark {
     animation: none;

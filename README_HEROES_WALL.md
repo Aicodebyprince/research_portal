@@ -1,5 +1,16 @@
 # RegTrust Founders Wall — what changed & how to deploy
 
+**v11 (27 Dec 2026): underline-half bug fixed.** A longer full name
+(Vibhawari …) showed the underline only halfway, while short Sunita
+was fine. Root cause: the SVG underline used
+`vector-effect="non-scaling-stroke"` with `strokeDasharray=100`, so
+the dash was measured in screen pixels — names wider than ~100px drew
+only the first ~100px, then the dash gap. Fix: underline is now a
+plain CSS bar (`left-0 right-0 w-full`, gold gradient, rounded) under
+the fit-content name wrapper, so it always spans 100% of the full
+name at any length; the pen reveals it with `scaleX` (origin left),
+tip synced as before. Everything else unchanged.
+
 **v10 (27 Dec 2026, Prince's idea): simple underline, drawn by the
 pen.** Prince asked how anyone will know the surname belongs to the
 name with the gap between them, and suggested a simple underline
