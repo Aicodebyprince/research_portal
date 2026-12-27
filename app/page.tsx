@@ -99,7 +99,7 @@ export default function HomePage() {
   const topRef = useRef<HTMLDivElement>(null);
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 pb-12 pt-6 sm:px-6 lg:px-8">
+    <main className="mx-auto w-full max-w-6xl px-4 pb-12 pt-6 sm:px-6 lg:px-8">
       {/* ——— Header ——— */}
       <header className="flex items-center justify-between border-b border-slate-200 pb-5">
         <div className="flex items-center gap-3">
@@ -153,8 +153,10 @@ export default function HomePage() {
         </p>
       </section>
 
-      {/* ——— Founders Wall ——— */}
-      <section className="mx-auto mt-12 max-w-lg">
+      {/* ——— Founders Wall ———
+          Wider than the form column on laptop/desktop so many founder
+          cards sit in one row; full-width and clean on phone. */}
+      <section className="mx-auto mt-12 w-full sm:mt-16">
         <HeroesWall />
       </section>
 

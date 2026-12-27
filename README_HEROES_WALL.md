@@ -1,5 +1,15 @@
 # RegTrust Founders Wall — what changed & how to deploy
 
+**v3 (27 Dec 2026): professional responsive polish.** Laptop/desktop
+uses the wide page column — founder cards in a grid (2 per row from
+480px, 3 on `lg`, 4 on `xl`), equal-height cards with initials
+avatar, full name and Founder label, subtle border/shadow and hover
+lift. Phone is a clean single column (no horizontal scroll, long
+names wrap safely, flying chip capped at 90vw and truncates). The
+name-flight animation is kept but refined: smoother easing, subtle
+trails/speed lines/glow/sparkles, professional success card. No
+numbers, one consent checkbox, API/data unchanged; no SQL to run.
+
 **v2 (27 Dec 2026, Prince's call): crazy animation, no checkbox, no numbers.**
 Every genuine registrant's **full name** flies from the form down a fast
 lane and lands in the **Founders Wall** below, in registration order —

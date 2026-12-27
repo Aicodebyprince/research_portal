@@ -84,7 +84,7 @@ export default function RegistrationForm() {
 
   async function handleShare() {
     const url = window.location.origin;
-    const text = `I'm on the RegTrust Founders Wall 🏆 I helped train AI to stop fake registrations. Join me and watch your name fly onto the wall too: ${url}`;
+    const text = `I'm on the RegTrust Founders Wall. I helped train AI to stop fake registrations. Join me and watch your name fly onto the wall too: ${url}`;
     if (navigator.share) {
       try {
         await navigator.share({ title: "RegTrust Founders Wall", text, url });
@@ -102,17 +102,17 @@ export default function RegistrationForm() {
 
   if (state === "success") {
     return (
-      <div className="card-strong rounded-2xl p-10 text-center">
-        <div className="founder-pop mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-2xl text-emerald-700">
+      <div className="card-strong rounded-3xl p-8 text-center sm:p-10">
+        <div className="founder-pop mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-2xl text-emerald-700 ring-1 ring-emerald-200">
           ✓
         </div>
-        <h2 className="font-serif-display mt-5 text-3xl font-semibold text-slate-900">
-          You&apos;re in, {registeredName}! 🎉
+        <h2 className="font-serif-display mt-5 break-words text-2xl font-semibold tracking-tight text-slate-900 [overflow-wrap:anywhere] sm:text-3xl">
+          You&apos;re in, {registeredName}!
         </h2>
         <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-slate-500">
           Thank you for participating. Watch your name fly into the{" "}
           <span className="font-semibold text-slate-700">Founders Wall</span>{" "}
-          below — it stays there, in the order you joined. 🏆
+          below — it stays there, in the order you joined.
         </p>
         <p className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-emerald-700">
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />

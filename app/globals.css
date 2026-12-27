@@ -9,6 +9,7 @@ body {
 
 body {
   @apply bg-[#f7f6f3] text-slate-900 antialiased;
+  overflow-x: hidden;
 }
 
 ::selection {
@@ -129,11 +130,11 @@ select.field option {
 /* Success check pop */
 @keyframes founderPop {
   0% { transform: scale(0.4); opacity: 0; }
-  60% { transform: scale(1.18); opacity: 1; }
+  60% { transform: scale(1.08); opacity: 1; }
   100% { transform: scale(1); opacity: 1; }
 }
 .founder-pop {
-  animation: founderPop 0.55s cubic-bezier(0.22, 1.4, 0.36, 1) both;
+  animation: founderPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* The name chip that races from the form into the wall */
@@ -144,16 +145,20 @@ select.field option {
   z-index: 60;
   pointer-events: none;
   white-space: nowrap;
+  max-width: min(90vw, 26rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
   border-radius: 9999px;
   padding: 0.65rem 1.15rem;
-  font-size: 0.95rem;
-  font-weight: 800;
+  font-size: 0.925rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
   color: #ffffff;
   background: linear-gradient(120deg, #0f172a, #2145f5 70%, #3766ff);
   box-shadow:
-    0 18px 40px -10px rgba(33, 69, 245, 0.65),
-    0 0 0 2px rgba(142, 180, 255, 0.55),
-    0 -26px 34px -12px rgba(55, 102, 255, 0.55);
+    0 16px 36px -12px rgba(33, 69, 245, 0.55),
+    0 0 0 1px rgba(142, 180, 255, 0.5),
+    0 -18px 26px -14px rgba(55, 102, 255, 0.45);
   will-change: transform, opacity;
 }
 
@@ -164,21 +169,21 @@ select.field option {
   bottom: 88%;
   transform: translateX(-50%);
   display: flex;
-  gap: 14px;
+  gap: 16px;
   pointer-events: none;
 }
 .founder-chip-trails span {
   display: block;
-  width: 3px;
-  height: 92px;
+  width: 2px;
+  height: 58px;
   border-radius: 9999px;
-  background: linear-gradient(to top, rgba(55, 102, 255, 0.85), rgba(142, 180, 255, 0));
+  background: linear-gradient(to top, rgba(55, 102, 255, 0.55), rgba(142, 180, 255, 0));
   filter: blur(0.6px);
   animation: founderTrail 0.32s ease-in-out infinite alternate;
 }
 .founder-chip-trails span:nth-child(2) {
-  height: 128px;
-  width: 4px;
+  height: 82px;
+  width: 3px;
   animation-delay: 0.08s;
 }
 .founder-chip-trails span:nth-child(3) {
@@ -198,9 +203,9 @@ select.field option {
   background: repeating-linear-gradient(
     90deg,
     transparent 0 118px,
-    rgba(55, 102, 255, 0.10) 118px 120px,
+    rgba(55, 102, 255, 0.05) 118px 120px,
     transparent 120px 260px,
-    rgba(142, 180, 255, 0.08) 260px 261px
+    rgba(142, 180, 255, 0.04) 260px 261px
   );
   animation: founderLane 0.5s linear infinite;
 }
@@ -212,12 +217,12 @@ select.field option {
 /* Landed entry: glow pulse ring that settles */
 @keyframes founderLanded {
   0% {
-    box-shadow: 0 0 0 0 rgba(55, 102, 255, 0.55), 0 14px 34px -12px rgba(33, 69, 245, 0.55);
-    transform: scale(1.035);
+    box-shadow: 0 0 0 0 rgba(55, 102, 255, 0.4), 0 12px 28px -12px rgba(33, 69, 245, 0.45);
+    transform: scale(1.018);
   }
   45% {
-    box-shadow: 0 0 0 10px rgba(55, 102, 255, 0.14), 0 14px 34px -12px rgba(33, 69, 245, 0.4);
-    transform: scale(1.012);
+    box-shadow: 0 0 0 8px rgba(55, 102, 255, 0.1), 0 12px 28px -12px rgba(33, 69, 245, 0.32);
+    transform: scale(1.006);
   }
   100% {
     box-shadow: 0 0 0 3px rgba(55, 102, 255, 0.22);
@@ -233,9 +238,9 @@ select.field option {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 7px;
-  height: 7px;
-  margin: -3.5px;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px;
   border-radius: 9999px;
   background: radial-gradient(circle, #ffd76a 0%, #f59e0b 55%, rgba(245, 158, 11, 0) 72%);
   opacity: 0;
@@ -248,7 +253,7 @@ select.field option {
   }
   100% {
     opacity: 0;
-    transform: rotate(var(--spark-angle, 0deg)) translateY(-64px) scale(0.25);
+    transform: rotate(var(--spark-angle, 0deg)) translateY(-48px) scale(0.25);
   }
 }
 

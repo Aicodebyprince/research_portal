@@ -30,7 +30,7 @@ interface RegisteredDetail {
   startY?: number;
 }
 
-const SPARKS = Array.from({ length: 12 }, (_, i) => i);
+const SPARKS = Array.from({ length: 8 }, (_, i) => i);
 
 function initialsOf(name: string): string {
   return name
@@ -200,72 +200,84 @@ export default function HeroesWall() {
   }, [load, later]);
 
   return (
-    <div ref={wallRef} id="founders-wall" className="card rounded-2xl p-6 sm:p-8">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="font-serif-display text-2xl font-semibold text-slate-900">
-          🏆 Founders Wall
-        </h2>
-        <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400">
+    <div
+      ref={wallRef}
+      id="founders-wall"
+      className="card scroll-mt-6 rounded-3xl p-5 sm:p-8 lg:p-10"
+    >
+      <div className="mx-auto max-w-2xl text-center">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-brand-600">
           Real humans · Real research
-        </span>
+        </p>
+        <h2 className="font-serif-display mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
+          Founders Wall
+        </h2>
+        <p className="mt-2 text-sm leading-relaxed text-slate-500">
+          The real humans who helped build RegTrust, in the order they
+          joined. Whoever registers first stays at the top, and every new
+          name takes its place below. Register above and watch your name
+          fly in.
+        </p>
       </div>
-      <p className="mt-2 text-sm leading-relaxed text-slate-500">
-        The real humans who helped build RegTrust — in the order they
-        joined. Whoever registers first stays on top, and every new name
-        lands below. Register above and watch your name fly in. 🚀
-      </p>
 
       {wall === null ? (
-        <p className="mt-6 text-center text-sm text-slate-400">
+        <p className="mt-8 text-center text-sm text-slate-400">
           Loading the wall…
         </p>
       ) : founders.length === 0 ? (
-        <div className="mt-6 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center">
-          <p className="text-2xl" aria-hidden="true">👑</p>
-          <p className="mt-2 text-sm font-bold text-slate-900">
+        <div className="mx-auto mt-8 max-w-xl rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-5 py-10 text-center sm:py-12">
+          <span
+            className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 text-xl"
+            aria-hidden="true"
+          >
+            👑
+          </span>
+          <p className="font-serif-display mt-4 text-lg font-semibold text-slate-900">
             Be the first name on this wall
           </p>
-          <p className="mx-auto mt-1 max-w-xs text-sm leading-relaxed text-slate-500">
+          <p className="mx-auto mt-1.5 max-w-sm text-sm leading-relaxed text-slate-500">
             Register above and your full name will fly straight into the
-            Founders Wall — on top, forever.
+            Founders Wall — at the top, forever.
           </p>
         </div>
       ) : (
-        <ol className="mt-5 space-y-2">
+        <ol className="mt-7 grid auto-rows-fr grid-cols-1 gap-3 min-[480px]:grid-cols-2 sm:mt-8 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
           {founders.map((f, i) => {
             const isNew = highlight === i;
+            const isFirst = i === 0;
             return (
               <li
                 key={`${i}-${f.name}`}
                 ref={(el) => {
                   entryRefs.current[i] = el;
                 }}
-                className={`relative flex items-center gap-3 overflow-visible rounded-xl border px-3.5 py-3 ${
+                className={`relative flex h-full min-w-0 items-center gap-3.5 rounded-2xl border px-4 py-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition duration-300 motion-safe:hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-12px_rgba(15,23,42,0.18)] ${
                   isNew
                     ? "founder-landed border-brand-300 bg-brand-50"
-                    : i === 0
-                      ? "border-amber-200 bg-amber-50"
-                      : "border-slate-100 bg-slate-50"
+                    : isFirst
+                      ? "border-amber-200 bg-gradient-to-br from-amber-50 to-white"
+                      : "border-slate-200/80 bg-white"
                 }`}
               >
                 <span
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white ${
-                    i === 0 ? "bg-amber-500" : "bg-slate-900"
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-bold tracking-wide text-white ${
+                    isFirst ? "bg-amber-500" : "bg-slate-900"
                   }`}
                   aria-hidden="true"
                 >
                   {initialsOf(f.name)}
                 </span>
-                <span className="min-w-0 truncate text-sm font-bold text-slate-900">
-                  {f.name}
-                  {i === 0 && (
-                    <span className="ml-2 text-xs font-semibold text-amber-600">
-                      👑 First Founder
-                    </span>
-                  )}
-                </span>
-                <span className="ml-auto shrink-0 rounded-full bg-white px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-brand-700 ring-1 ring-brand-100">
-                  Founder
+                <span className="min-w-0 flex-1">
+                  <span className="block break-words text-sm font-semibold leading-snug text-slate-900 [overflow-wrap:anywhere]">
+                    {f.name}
+                  </span>
+                  <span
+                    className={`mt-0.5 block text-[11px] font-semibold uppercase tracking-[0.14em] ${
+                      isFirst ? "text-amber-600" : "text-brand-600"
+                    }`}
+                  >
+                    {isFirst ? "👑 First Founder" : "Founder"}
+                  </span>
                 </span>
 
                 {isNew && sparkle && (
@@ -290,7 +302,7 @@ export default function HeroesWall() {
         </ol>
       )}
 
-      <p className="mt-5 text-center text-[11px] leading-relaxed text-slate-400">
+      <p className="mt-6 text-center text-[11px] leading-relaxed text-slate-400">
         Full names shown with consent. Emails are never public.
       </p>
 
@@ -306,13 +318,13 @@ export default function HeroesWall() {
           className="founder-chip"
           style={{
             transform: `translate(${chip.x}px, ${chip.y}px) translate(-50%, -50%) scale(${
-              chip.phase === "pop" ? 1.12 : chip.phase === "land" ? 0.92 : 1
+              chip.phase === "pop" ? 1.04 : chip.phase === "land" ? 0.96 : 1
             })`,
             opacity: chip.phase === "land" ? 0 : 1,
             transition:
               chip.phase === "fly"
-                ? "transform 0.82s cubic-bezier(0.55, 0, 0.15, 1), opacity 0.3s ease"
-                : "transform 0.38s cubic-bezier(0.22, 1.4, 0.36, 1), opacity 0.32s ease",
+                ? "transform 0.9s cubic-bezier(0.65, 0, 0.25, 1), opacity 0.3s ease"
+                : "transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease",
           }}
         >
           <span className="founder-chip-trails" aria-hidden="true">
@@ -320,7 +332,7 @@ export default function HeroesWall() {
             <span />
             <span />
           </span>
-          <span className="relative">🚀 {chip.name}</span>
+          <span className="relative block truncate">{chip.name}</span>
         </div>
       )}
     </div>
