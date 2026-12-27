@@ -7,7 +7,6 @@ import {
   type Label,
   type RegistrationRecord,
 } from "@/lib/storage";
-import { FOUNDING_LIMIT, getHeroRank } from "@/lib/heroes";
 
 /**
  * Everyone who registers through the public link is a genuine participant by
@@ -48,14 +47,16 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const { fullName, email, consentGiven, studyTask, showOnWall, behavioral, device } =
+  const { fullName, email, consentGiven, studyTask, behavioral, device } =
     parsed.data;
 
   const task = (studyTask ?? DEFAULT_TASK).toLowerCase();
   const label: Label = TASK_TO_LABEL[task] ?? "GENUINE_USER";
-  // Heroes wall is for genuine public supporters only — a lab/bot/duplicate
-  // task row can never opt itself onto the public wall.
-  const wallOptIn = showOnWall === true && task === DEFAULT_TASK;
+  // Founders Wall: no separate opt-in checkbox — the single consent
+  // checkbox states the full name will be shown publicly on the wall.
+  // Every genuine public registration goes on the wall; a lab/bot/
+  // duplicate task row can NEVER appear on it.
+  const onWall = task === DEFAULT_TASK;
 
   if (!consentGiven) {
     return NextResponse.json(
@@ -78,10 +79,10 @@ export async function POST(req: NextRequest) {
       studyTask: task,
       // Default label for public registrations; overridable in /admin.
       label,
-      // Server time (this API route), never client time — this is what
-      // decides Heroes Wall order, so #1 is genuinely first.
+      // Server time (this API route), never client time — this decides
+      // Founders Wall order: first registrant stays on top.
       registeredAt: new Date().toISOString(),
-      showOnWall: wallOptIn,
+      showOnWall: onWall,
 
       typingSpeed: behavioral.typingSpeed,
       dwellTime: behavioral.dwellTime,
@@ -139,20 +140,11 @@ export async function POST(req: NextRequest) {
 
     const saved = await saveRegistration(record);
 
-    // Hero number = rank among opted-in supporters, server order.
-    // Null when not opted in or the heroes migration has not run yet —
-    // either way the registration above is already safely recorded.
-    const heroRank = wallOptIn ? await getHeroRank(saved.id) : null;
-
     return NextResponse.json(
       {
         message: "Registration recorded",
         participantId: saved.id,
-        showOnWall: wallOptIn,
-        hero:
-          heroRank !== null
-            ? { rank: heroRank, founding: heroRank <= FOUNDING_LIMIT }
-            : null,
+        onWall,
       },
       { status: 201 }
     );

@@ -1,57 +1,52 @@
 import { getSupabase } from "@/lib/supabase";
 
 /**
- * RegTrust Founding Heroes wall (server-only).
+ * RegTrust Founders Wall (server-only).
  *
  * Rules (see README_HEROES_WALL.md):
- * - Only registrations that explicitly opted in (`show_on_wall = true`)
- *   ever appear. Old/pilot/bot rows have the flag false (column default),
- *   so their names are never exposed.
+ * - No separate opt-in checkbox and no numbers/cap: every genuine public
+ *   registration goes on the wall. The single consent checkbox states
+ *   clearly that the registrant's FULL NAME will be shown publicly on
+ *   the Founders Wall. The register route sets `show_on_wall = true`
+ *   for genuine public registrations only.
+ * - Lab/bot/duplicate task rows are forced `show_on_wall = false`
+ *   server-side and can never appear. Old/pilot rows already in the DB
+ *   have the flag false (column default), so their names never appear.
  * - Order is server-side registration order: `registered_at` ascending
  *   (set by the API route / DB, never by the client), `id` as tie-break.
- *   The first opted-in supporter is Hero #1 and stays on top forever.
- * - Hero number = rank among opted-in supporters. Progress = opted-in
- *   count toward FOUNDING_LIMIT. Someone who does not opt in gets a
- *   plain thank-you screen and no public number.
- * - Only the first name leaves the server. Emails are never selected here.
+ *   Whoever registers first stays on top; new names are added below.
+ * - Only the full name leaves the server. Emails are never selected here.
  * - If the migration (supabase/heroes_wall.sql) has not been run yet,
- *   every function degrades gracefully: empty wall, no rank, and
- *   registration itself keeps working.
+ *   this degrades gracefully: empty wall, and registration itself keeps
+ *   working. (Migration already run in production; no re-run needed —
+ *   the app reads `full_name` directly server-side.)
  */
 
-export const FOUNDING_LIMIT = 30;
-
-export interface Hero {
-  rank: number;
-  firstName: string;
-  founding: boolean;
+export interface Founder {
+  name: string;
 }
 
-export interface HeroesWallData {
-  heroes: Hero[];
-  count: number;
-  foundingLimit: number;
+export interface FoundersWallData {
+  founders: Founder[];
   /** false when the DB column/migration is not in place yet. */
   available: boolean;
 }
 
-/** First name only — never expose a full name or email on the wall. */
-export function firstNameOf(fullName: string): string {
-  const first = fullName.trim().split(/\s+/)[0] ?? "";
-  // Display-safe (React escapes output anyway): strip markup chars, cap length.
-  const cleaned = first.replace(/[<>"`]/g, "").slice(0, 24);
+/** Full name, display-safe (React escapes output anyway). */
+export function displayNameOf(fullName: string): string {
+  const cleaned = fullName
+    .trim()
+    .replace(/\s+/g, " ")
+    .replace(/[<>"`]/g, "")
+    .slice(0, 60)
+    .trim();
   return cleaned || "Supporter";
 }
 
-const EMPTY: HeroesWallData = {
-  heroes: [],
-  count: 0,
-  foundingLimit: FOUNDING_LIMIT,
-  available: false,
-};
+const EMPTY: FoundersWallData = { founders: [], available: false };
 
-/** Public wall data: first names in registration order, nothing else. */
-export async function getHeroesWall(): Promise<HeroesWallData> {
+/** Public wall data: full names in registration order, nothing else. */
+export async function getFoundersWall(): Promise<FoundersWallData> {
   try {
     const sb = getSupabase();
     const { data, error } = await sb
@@ -60,45 +55,15 @@ export async function getHeroesWall(): Promise<HeroesWallData> {
       .eq("show_on_wall", true)
       .order("registered_at", { ascending: true })
       .order("id", { ascending: true })
-      .limit(500);
+      .limit(1000);
     if (error) return EMPTY; // e.g. migration not run yet
-    const heroes = (data ?? []).map((r, i) => ({
-      rank: i + 1,
-      firstName: firstNameOf(String((r as { full_name?: unknown }).full_name ?? "")),
-      founding: i + 1 <= FOUNDING_LIMIT,
+    const founders = (data ?? []).map((r) => ({
+      name: displayNameOf(
+        String((r as { full_name?: unknown }).full_name ?? "")
+      ),
     }));
-    return {
-      heroes,
-      count: heroes.length,
-      foundingLimit: FOUNDING_LIMIT,
-      available: true,
-    };
+    return { founders, available: true };
   } catch {
     return EMPTY;
-  }
-}
-
-/**
- * Rank of one opted-in registration among opted-in supporters,
- * using the same server-side order as the wall. Null if not opted in,
- * not found, or the migration has not been run.
- */
-export async function getHeroRank(registrationId: string): Promise<number | null> {
-  try {
-    const sb = getSupabase();
-    const { data, error } = await sb
-      .from("registrations")
-      .select("id")
-      .eq("show_on_wall", true)
-      .order("registered_at", { ascending: true })
-      .order("id", { ascending: true })
-      .limit(5000);
-    if (error || !data) return null;
-    const idx = data.findIndex(
-      (r) => String((r as { id?: unknown }).id) === registrationId
-    );
-    return idx >= 0 ? idx + 1 : null;
-  } catch {
-    return null;
   }
 }

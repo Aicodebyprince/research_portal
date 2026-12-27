@@ -153,7 +153,7 @@ export default function HomePage() {
         </p>
       </section>
 
-      {/* ——— Founding Heroes wall ——— */}
+      {/* ——— Founders Wall ——— */}
       <section className="mx-auto mt-12 max-w-lg">
         <HeroesWall />
       </section>

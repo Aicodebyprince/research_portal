@@ -29,7 +29,7 @@ export interface RegistrationRecord {
   studyTask: string | null;
   label: string | null;
   registeredAt: string;
-  /** Opt-in: show first name only on the public Founding Heroes wall. */
+  /** Show full name on the public Founders Wall (genuine public rows only; consent checkbox covers this). */
   showOnWall?: boolean;
 
   typingSpeed: number | null; // words per minute (WPM)
@@ -235,8 +235,8 @@ export async function saveRegistration(
     .select()
     .single();
   if (error && /show_on_wall/.test(error.message ?? "")) {
-    // Heroes migration not run yet — registration must never break for
-    // the wall. Retry without the optional column.
+    // Founders Wall migration not run yet — registration must never
+    // break for the wall. Retry without the optional column.
     const { show_on_wall: _omitted, ...withoutWall } = payload;
     ({ data, error } = await sb
       .from("registrations")

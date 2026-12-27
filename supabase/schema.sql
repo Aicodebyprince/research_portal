@@ -10,7 +10,7 @@ create table if not exists public.registrations (
   email_domain          text,          -- derived server-side (ML feature)
   is_disposable_email   boolean not null default false,
   consent_given         boolean not null default true,
-  show_on_wall          boolean not null default false, -- opt-in: first name on public Founding Heroes wall
+  show_on_wall          boolean not null default false, -- full name on public Founders Wall (genuine public rows; consent checkbox covers it)
   study_task            text,          -- optional: assigned task for lab studies
   label                 text,          -- GENUINE_USER | BOT_USER | DUPLICATE_USER | SUSPICIOUS_USER | null (unlabelled)
   registered_at         timestamptz not null default now(),
