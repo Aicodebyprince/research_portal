@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import RegistrationForm from "@/components/RegistrationForm";
 import ResearchBanner from "@/components/ResearchBanner";
+import HeroesWall from "@/components/HeroesWall";
 
 /** Adds .is-visible to .reveal elements when they enter the viewport. */
 function useReveal() {
@@ -150,6 +151,11 @@ export default function HomePage() {
           </a>{" "}
           for counts &amp; dataset export.
         </p>
+      </section>
+
+      {/* ——— Founding Heroes wall ——— */}
+      <section className="mx-auto mt-12 max-w-lg">
+        <HeroesWall />
       </section>
 
       {/* ——— How it works ——— */}

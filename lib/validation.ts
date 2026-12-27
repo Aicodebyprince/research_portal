@@ -9,6 +9,9 @@ export const registrationSchema = z
     }),
     // Optional assigned task for lab studies (e.g. "genuine", "duplicate", "suspicious")
     studyTask: z.string().trim().max(60).optional(),
+    // Optional, separate opt-in: show first name only on the public
+    // Founding Heroes wall. Defaults to false; never required to register.
+    showOnWall: z.boolean().optional(),
     behavioral: z.object({
       typingSpeed: z.number().nullable(),
       dwellTime: z.number().nullable(),

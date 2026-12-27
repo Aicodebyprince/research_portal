@@ -12,6 +12,9 @@ export default function RegistrationForm() {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [consentGiven, setConsentGiven] = useState(false);
+  // Separate opt-in for the public Founding Heroes wall (first name only).
+  const [showOnWall, setShowOnWall] = useState(false);
+  const [hero, setHero] = useState<{ rank: number; founding: boolean } | null>(null);
 
   const [state, setState] = useState<SubmitState>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -40,6 +43,7 @@ export default function RegistrationForm() {
           fullName,
           email,
           consentGiven,
+          showOnWall,
           behavioral,
           device,
         }),
@@ -54,11 +58,34 @@ export default function RegistrationForm() {
         return;
       }
 
+      setHero(data?.hero ?? null);
       setState("success");
+      // Refresh the Heroes Wall below without a page reload.
+      window.dispatchEvent(new Event("regtrust:registered"));
     } catch {
       setErrorMessage("Network error. Please try again.");
       setState("error");
     }
+  }
+
+  async function handleShare() {
+    const url = window.location.origin;
+    const text = hero
+      ? `I am RegTrust Hero #${hero.rank} 🏆 I helped train AI to stop fake registrations. Join me — first 30 become Founding Heroes: ${url}`
+      : `I just helped RegTrust research to stop fake registrations 🏆 Join me — first 30 become Founding Heroes: ${url}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: "RegTrust Founding Heroes", text, url });
+        return;
+      } catch {
+        // User cancelled the share sheet — fall through to WhatsApp.
+      }
+    }
+    window.open(
+      `https://wa.me/?text=${encodeURIComponent(text)}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
   }
 
   if (state === "success") {
@@ -70,14 +97,39 @@ export default function RegistrationForm() {
         <h2 className="font-serif-display mt-5 text-2xl font-semibold text-slate-900">
           Thank you for participating
         </h2>
-        <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-slate-500">
-          Your registration and the associated behavioral, device and contextual
-          data have been recorded for this research study.
-        </p>
+        {hero ? (
+          <>
+            <p className="font-serif-display mt-4 text-4xl font-semibold text-slate-900">
+              You are Hero #{hero.rank} {hero.rank === 1 ? "👑" : "🏆"}
+            </p>
+            {hero.founding && (
+              <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-brand-700">
+                Founding Hero — first 30
+              </p>
+            )}
+            <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-slate-500">
+              Your first name is now on the Founding Heroes wall below, in the
+              order you joined{hero.rank === 1 ? " — on top, forever" : ""}.
+            </p>
+          </>
+        ) : (
+          <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-slate-500">
+            Your registration and the associated behavioral, device and contextual
+            data have been recorded for this research study.
+          </p>
+        )}
         <p className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-emerald-700">
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
           Contribution recorded
         </p>
+        <div className="mt-6">
+          <button type="button" onClick={handleShare} className="btn-primary-blue">
+            Share with friends →
+          </button>
+          <p className="mt-2 text-[11px] text-slate-400">
+            Invite a friend to become a Founding Hero too.
+          </p>
+        </div>
       </div>
     );
   }
@@ -147,6 +199,25 @@ export default function RegistrationForm() {
             data collected and used for MSc Computer Science research on registration
             security and user behavior. I understand no fraud decisions are made from
             this data.
+          </span>
+        </label>
+
+        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-brand-100 bg-brand-50 p-4">
+          <input
+            id="showOnWall"
+            type="checkbox"
+            checked={showOnWall}
+            onChange={(e) => setShowOnWall(e.target.checked)}
+            className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-brand-600 accent-brand-600"
+          />
+          <span className="text-[13px] leading-relaxed text-slate-600">
+            <span className="font-bold text-slate-900">
+              🏆 Show my first name on the Heroes Wall
+            </span>
+            <br />
+            First 30 supporters become Founding Heroes, in the order they join —
+            whoever registers first stays on top. First name only; your email
+            is never shown. Optional.
           </span>
         </label>
 

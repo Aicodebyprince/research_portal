@@ -10,6 +10,7 @@ create table if not exists public.registrations (
   email_domain          text,          -- derived server-side (ML feature)
   is_disposable_email   boolean not null default false,
   consent_given         boolean not null default true,
+  show_on_wall          boolean not null default false, -- opt-in: first name on public Founding Heroes wall
   study_task            text,          -- optional: assigned task for lab studies
   label                 text,          -- GENUINE_USER | BOT_USER | DUPLICATE_USER | SUSPICIOUS_USER | null (unlabelled)
   registered_at         timestamptz not null default now(),
@@ -80,6 +81,13 @@ create index if not exists registrations_email_domain_idx
 -- ── Upgrades for existing deployments (run once if upgrading) ──────
 alter table public.registrations add column if not exists typing_variance numeric;
 alter table public.registrations add column if not exists gpu_family text;
+-- Founding Heroes wall: see supabase/heroes_wall.sql for the full migration
+-- (opt-in column + index + public-safe view). Existing rows default to
+-- false, so old/pilot names never appear on the wall.
+alter table public.registrations add column if not exists show_on_wall boolean not null default false;
+create index if not exists registrations_heroes_wall_idx
+  on public.registrations (registered_at asc, id asc)
+  where show_on_wall = true;
 
 -- Lock the table down: only the server (service_role) can read/write.
 -- Row Level Security ON with no policies = anon/authenticated get nothing.

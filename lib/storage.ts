@@ -29,6 +29,8 @@ export interface RegistrationRecord {
   studyTask: string | null;
   label: string | null;
   registeredAt: string;
+  /** Opt-in: show first name only on the public Founding Heroes wall. */
+  showOnWall?: boolean;
 
   typingSpeed: number | null; // words per minute (WPM)
   dwellTime: number | null;
@@ -106,6 +108,7 @@ function rowToRecord(r: Row): RegistrationRecord {
     studyTask: (r.study_task as string | null) ?? null,
     label: (r.label as string | null) ?? null,
     registeredAt: String(r.registered_at),
+    showOnWall: Boolean(r.show_on_wall),
 
     typingSpeed: toNumber(r.typing_speed_wpm),
     dwellTime: toNumber(r.dwell_time),
@@ -166,9 +169,7 @@ export async function saveRegistration(
   rec: RegistrationRecord
 ): Promise<RegistrationRecord> {
   const sb = getSupabase();
-  const { data, error } = await sb
-    .from("registrations")
-    .insert({
+  const payload: Record<string, unknown> = {
       full_name: rec.fullName,
       email: rec.email,
       email_domain: rec.emailDomain,
@@ -226,9 +227,23 @@ export async function saveRegistration(
       country: rec.country,
       region: rec.region,
       city: rec.city,
-    })
+      show_on_wall: rec.showOnWall ?? false,
+  };
+  let { data, error } = await sb
+    .from("registrations")
+    .insert(payload)
     .select()
     .single();
+  if (error && /show_on_wall/.test(error.message ?? "")) {
+    // Heroes migration not run yet — registration must never break for
+    // the wall. Retry without the optional column.
+    const { show_on_wall: _omitted, ...withoutWall } = payload;
+    ({ data, error } = await sb
+      .from("registrations")
+      .insert(withoutWall)
+      .select()
+      .single());
+  }
   if (error) throw error;
   return rowToRecord(data as Row);
 }
