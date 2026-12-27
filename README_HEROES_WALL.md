@@ -1,5 +1,26 @@
 # RegTrust Founders Wall — what changed & how to deploy
 
+**v9 (27 Dec 2026, Prince's real-test feedback): no wrap, no circle,
+ink-on-paper names.** Prince tested with "Sunita": "Sunit" wrote
+perfectly, then the last "a" dropped to the next line and clubbed.
+Root cause: break-words/overflow-wrap:anywhere let the flex row
+squeeze the slot below the name's width. Fix: names NEVER wrap
+mid-name — nowrap everywhere, flex-none fit-content slots, per-char
+spans inline (not inline-block), and handwriting size auto-scales by
+name length + viewport width (clamp with a vw cap), so "Sunita" on a
+320px zoomed phone and a 30-character name both fit on one line; the
+slot reserves the exact measured width before writing. Circle/pill
+removed everywhere (writing slot, settled names, skeleton, empty
+state): names are now written directly on the wall like ink on paper —
+flowing rows of Caveat handwriting in ink navy, generous row gaps, a
+subtle gold separator dot between names, no boxes. Settled names keep
+the same handwriting font/size they were written in (zero jump/club on
+settle); the newest name gets a gold ink underline flourish + soft
+glow that fades back to plain ink. Pen writing stays sharp
+letter-by-letter with exact tip sync. Unchanged: compact zoom layout,
+one consent checkbox exact text, no autocomplete, API/data/logic,
+reduced-motion/failure fallbacks.
+
 **v8 (27 Dec 2026, Prince's call): writing sharper + perfect.**
 Real handwriting font on every device: Caveat 600/700 via
 next/font/google (self-hosted at build, CSS var --font-handwriting),

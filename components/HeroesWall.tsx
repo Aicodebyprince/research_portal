@@ -52,6 +52,20 @@ function clamp(v: number, lo: number, hi: number): number {
 }
 
 /**
+ * Handwriting size for a name: generous for short names, stepping down
+ * for long ones, and capped by viewport width so a name can NEVER wrap
+ * mid-name — not on a 320px zoomed phone, not at 30 characters.
+ * Caveat averages roughly 0.32em per character, so the vw cap keeps
+ * the written width comfortably inside the wall at any width.
+ */
+function nameFontSize(name: string): string {
+  const len = Math.max(1, Array.from(name.trim()).length);
+  const base = len <= 12 ? 29 : len <= 18 ? 27 : len <= 24 ? 24 : len <= 32 ? 21 : 19;
+  const vwCap = Math.min(8.6, 155 / len);
+  return `clamp(17px, ${vwCap.toFixed(2)}vw, ${base}px)`;
+}
+
+/**
  * Premium fountain pen (inline SVG, no dependency). The nib tip sits
  * exactly at the local origin (0,0) so the writing code can place the
  * tip precisely on the letter being written; the barrel rises up-right
@@ -180,6 +194,7 @@ export default function HeroesWall() {
   const timersRef = useRef<Array<ReturnType<typeof setTimeout>>>([]);
   const rafRef = useRef<number | null>(null);
   const writeCharsRef = useRef<Array<HTMLSpanElement | null>>([]);
+  const writeWrapRef = useRef<HTMLSpanElement>(null);
   const writeInkRef = useRef<SVGPathElement>(null);
   const penRef = useRef<HTMLDivElement>(null);
 
@@ -234,7 +249,7 @@ export default function HeroesWall() {
         onDone();
         return;
       }
-      const entryRect = entry.getBoundingClientRect();
+      const entryRect = (writeWrapRef.current ?? entry).getBoundingClientRect();
 
       // Measure every character where it will finally sit.
       const glyphs = chars.map((el, i) => {
@@ -279,7 +294,6 @@ export default function HeroesWall() {
       spans.forEach((g) => {
         g.el.style.opacity = "0";
         g.el.style.filter = "blur(3px)";
-        g.el.style.transform = "translateY(2px)";
       });
       if (ink) ink.style.strokeDashoffset = "100";
 
@@ -315,15 +329,12 @@ export default function HeroesWall() {
           const e = 1 - Math.pow(1 - local, 2.2);
           const prev = spans[current - 1];
           const fromX = prev ? prev.right : g.left;
-          const fromY = prev ? prev.baseY : g.baseY;
-          const newLine = prev !== undefined && Math.abs(g.baseY - prev.baseY) > 10;
           const x = fromX + (g.right - fromX) * e;
-          // Bob like real strokes; lift higher over spaces / line breaks.
-          const lift =
-            Math.sin(local * Math.PI) *
-            (g.ch === " " ? 7 : newLine ? 16 : 2.8);
-          const y = fromY + (g.baseY - fromY) * e - lift;
-          targetRotation = clamp((g.baseY - fromY) * 0.12, -5, 5) - lift * 0.55;
+          // Bob like real strokes; lift a little higher over spaces.
+          // (Names never wrap, so the baseline never changes.)
+          const lift = Math.sin(local * Math.PI) * (g.ch === " " ? 7 : 2.8);
+          const y = g.baseY - lift;
+          targetRotation = -lift * 0.55;
           pen.style.opacity = "1";
           pen.style.transform = `translate(${x}px, ${y}px) rotate(${rotation.toFixed(2)}deg)`;
 
@@ -332,12 +343,10 @@ export default function HeroesWall() {
             if (i < current) {
               s.el.style.opacity = "1";
               s.el.style.filter = "blur(0px)";
-              s.el.style.transform = "translateY(0px)";
             } else if (i === current) {
               const p = clamp(local * 1.35, 0, 1);
               s.el.style.opacity = String(p);
               s.el.style.filter = `blur(${((1 - p) * 3).toFixed(2)}px)`;
-              s.el.style.transform = `translateY(${((1 - p) * 2).toFixed(2)}px)`;
             } else {
               s.el.style.opacity = "0";
             }
@@ -359,7 +368,6 @@ export default function HeroesWall() {
           spans.forEach((s) => {
             s.el.style.opacity = "1";
             s.el.style.filter = "blur(0px)";
-            s.el.style.transform = "translateY(0px)";
           });
           if (ink) ink.style.strokeDashoffset = "0";
         } else {
@@ -498,29 +506,34 @@ export default function HeroesWall() {
       {wall === null ? (
         <div className="mt-8" aria-busy="true">
           <span className="sr-only">Loading the Founders Wall</span>
-          <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3" aria-hidden="true">
+          <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-6 px-2 py-3" aria-hidden="true">
             {SKELETON_WIDTHS.map((w, i) => (
-              <div key={i} className="skeleton min-h-[2.75rem] rounded-full" style={{ width: w }} />
+              <div key={i} className="skeleton h-2.5 -rotate-1 rounded-[3px]" style={{ width: w }} />
             ))}
           </div>
         </div>
       ) : founders.length === 0 ? (
-        <div className="mx-auto mt-8 max-w-xl rounded-3xl border border-dashed border-slate-300/90 bg-gradient-to-b from-slate-50 to-white px-5 py-10 text-center sm:px-6 sm:py-14">
-          <p className="font-serif-display text-xl font-semibold tracking-tight text-slate-900">
+        <div className="relative mx-auto mt-8 max-w-xl px-5 py-10 text-center sm:px-6 sm:py-12">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-6 top-1/2 -translate-y-1/2 space-y-9">
+            <div className="h-px bg-slate-200/80" />
+            <div className="h-px bg-slate-200/80" />
+            <div className="h-px bg-slate-200/80" />
+          </div>
+          <p className="font-serif-display relative text-xl font-semibold tracking-tight text-slate-900">
             Your name belongs here
           </p>
-          <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-slate-500">
+          <p className="relative mx-auto mt-2 max-w-sm text-sm leading-relaxed text-slate-500">
             Register above and the pen will write your name into the
             Founders Wall.
           </p>
-          <a href="#register" className="btn-primary-blue mt-6">
+          <a href="#register" className="btn-primary-blue relative mt-6">
             Register above
             <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" aria-hidden="true"><path d="M10 16.5v-12M5 9l5-5 5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </a>
         </div>
       ) : (
         <ol
-          className="mt-8 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3"
+          className="mt-9 flex flex-wrap items-baseline justify-center gap-x-5 gap-y-4 px-1 sm:mt-10 sm:gap-x-7 sm:gap-y-5"
           aria-label="Founders Wall names in registration order"
         >
           {founders.map((f, i) => {
@@ -528,146 +541,171 @@ export default function HeroesWall() {
             const isPending = pending === i;
             const isWriting = writing === i;
             const celebrating = isNew && celebrate;
+            const fontSize = nameFontSize(f.name);
             return (
               <li
                 key={`${i}-${f.name}`}
                 ref={(el) => {
                   entryRefs.current[i] = el;
                 }}
-                className={`relative flex min-h-[2.75rem] max-w-full items-center justify-center rounded-full border px-4 py-2.5 text-center shadow-[0_1px_2px_rgba(15,23,42,0.04),inset_0_1px_0_rgba(255,255,255,0.9)] transition duration-300 sm:px-5 ${
-                  isWriting ? "z-30 overflow-visible" : "motion-safe:hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_12px_28px_-14px_rgba(15,23,42,0.22)]"
-                } ${
-                  isPending
-                    ? "border-brand-200 bg-brand-50/60"
-                    : celebrating
-                      ? "founder-celebrate border-brand-300 bg-brand-50"
-                      : isNew
-                        ? "border-brand-300 bg-brand-50"
-                        : "border-slate-200/80 bg-white"
-                }`}
+                className={`relative flex max-w-full flex-none items-baseline whitespace-nowrap ${
+                  isWriting ? "z-30" : ""
+                } ${celebrating ? "founder-celebrate" : ""}`}
               >
-                {/* The settled name (reserves the slot size while writing) */}
+                {/* Name written directly on the wall — ink on paper,
+                    no circle, no pill, no box. The wrapper is exactly
+                    the name's width and never wraps mid-name. */}
                 <span
-                  className={`block break-words font-semibold leading-snug text-slate-900 transition-opacity duration-300 [overflow-wrap:anywhere] ${
-                    isPending
-                      ? "handwriting text-[25px] leading-[1.05] opacity-0"
-                      : celebrating
-                        ? "handwriting text-[25px] leading-[1.05] opacity-100"
-                        : "text-[15px] opacity-100"
-                  }`}
+                  ref={isWriting ? writeWrapRef : undefined}
+                  className="relative inline-block w-fit max-w-full whitespace-nowrap"
                 >
-                  {f.name}
+                  <span
+                    className={`handwriting block whitespace-nowrap leading-[1.15] transition-[opacity,text-shadow] duration-500 ${
+                      isPending ? "opacity-0" : "opacity-100"
+                    } ${celebrating ? "founder-new-glow" : ""}`}
+                    style={{ fontSize }}
+                  >
+                    {f.name}
+                  </span>
+
+                  {/* Gold ink flourish under the newest name, fading
+                      back to plain ink once the moment passes */}
+                  {isNew && !isPending && (
+                    <svg
+                      className="founder-ink-underline pointer-events-none absolute -bottom-[4px] left-0 h-[9px] w-full overflow-visible"
+                      viewBox="0 0 100 9"
+                      preserveAspectRatio="none"
+                      aria-hidden="true"
+                    >
+                      <defs>
+                        <linearGradient id="ink-flourish-settled" x1="0" y1="0" x2="1" y2="0">
+                          <stop offset="0%" stopColor="#f59e0b" />
+                          <stop offset="45%" stopColor="#d97706" />
+                          <stop offset="100%" stopColor="#2563eb" />
+                        </linearGradient>
+                      </defs>
+                      <path
+                        d="M1 5.5 C 28 1.5, 62 8.5, 99 3.5"
+                        fill="none"
+                        stroke="url(#ink-flourish-settled)"
+                        strokeWidth="2.4"
+                        strokeLinecap="round"
+                        vectorEffect="non-scaling-stroke"
+                        pathLength={100}
+                        strokeDasharray={100}
+                      />
+                    </svg>
+                  )}
+
+                  {/* Pen-writing layer: letter-by-letter handwriting,
+                      ink flourish, paper ruling line, pen */}
+                  {isWriting && (
+                    <>
+                      <span
+                        className="pointer-events-none absolute left-0 top-0 whitespace-nowrap"
+                        aria-hidden="true"
+                      >
+                        <span className="relative inline-block whitespace-nowrap">
+                          <span className="absolute -bottom-[3px] left-0 h-px w-full bg-slate-300/50" />
+                          <span
+                            className="handwriting block whitespace-nowrap leading-[1.15]"
+                            style={{ fontSize }}
+                          >
+                            {Array.from(f.name).map((ch, ci) => (
+                              <span
+                                key={ci}
+                                ref={(el) => {
+                                  writeCharsRef.current[ci] = el;
+                                }}
+                                className="write-char"
+                              >
+                                {ch === " " ? "\u00A0" : ch}
+                              </span>
+                            ))}
+                          </span>
+                          <svg
+                            className="absolute -bottom-[5px] left-0 h-[9px] w-full overflow-visible"
+                            viewBox="0 0 100 9"
+                            preserveAspectRatio="none"
+                            aria-hidden="true"
+                          >
+                            <defs>
+                              <linearGradient id="ink-flourish" x1="0" y1="0" x2="1" y2="0">
+                                <stop offset="0%" stopColor="#f59e0b" />
+                                <stop offset="45%" stopColor="#d97706" />
+                                <stop offset="100%" stopColor="#2563eb" />
+                              </linearGradient>
+                            </defs>
+                            <path
+                              ref={writeInkRef}
+                              d="M1 5.5 C 28 1.5, 62 8.5, 99 3.5"
+                              fill="none"
+                              stroke="url(#ink-flourish)"
+                              strokeWidth="2.4"
+                              strokeLinecap="round"
+                              vectorEffect="non-scaling-stroke"
+                              pathLength={100}
+                              strokeDasharray={100}
+                              strokeDashoffset={100}
+                            />
+                          </svg>
+                        </span>
+                      </span>
+                      <div
+                        ref={penRef}
+                        className="pointer-events-none absolute left-0 top-0 z-40 will-change-transform"
+                        style={{ opacity: 0 }}
+                        aria-hidden="true"
+                      >
+                        <PenMark />
+                        <span className="pen-ink-dot" />
+                      </div>
+                    </>
+                  )}
                 </span>
 
-                {/* Pen-writing layer: letter-by-letter handwriting,
-                    ink flourish underline, paper ruling line, pen */}
-                {isWriting && (
-                  <>
-                    <span
-                      className="pointer-events-none absolute inset-0 flex items-center justify-center px-4 sm:px-5"
-                      aria-hidden="true"
-                    >
-                      <span className="relative inline-block max-w-full">
-                        {/* Faint paper ruling line the name is written on */}
-                        <span className="absolute -bottom-[3px] left-0 h-px w-full bg-slate-300/50" />
-                        <span className="handwriting block break-words text-[25px] leading-[1.05] [overflow-wrap:anywhere]">
-                          {Array.from(f.name).map((ch, ci) => (
-                            <span
-                              key={ci}
-                              ref={(el) => {
-                                writeCharsRef.current[ci] = el;
-                              }}
-                              className="write-char"
-                            >
-                              {ch === " " ? "\u00A0" : ch}
-                            </span>
-                          ))}
-                        </span>
-                        {/* Ink flourish: curved stroke drawn under the name */}
-                        <svg
-                          className="absolute -bottom-[5px] left-0 h-[9px] w-full overflow-visible"
-                          viewBox="0 0 100 9"
-                          preserveAspectRatio="none"
-                          aria-hidden="true"
-                        >
-                          <defs>
-                            <linearGradient id="ink-flourish" x1="0" y1="0" x2="1" y2="0">
-                              <stop offset="0%" stopColor="#f59e0b" />
-                              <stop offset="45%" stopColor="#d97706" />
-                              <stop offset="100%" stopColor="#2563eb" />
-                            </linearGradient>
-                          </defs>
-                          <path
-                            ref={writeInkRef}
-                            d="M1 5.5 C 28 1.5, 62 8.5, 99 3.5"
-                            fill="none"
-                            stroke="url(#ink-flourish)"
-                            strokeWidth="2.4"
-                            strokeLinecap="round"
-                            vectorEffect="non-scaling-stroke"
-                            pathLength={100}
-                            strokeDasharray={100}
-                            strokeDashoffset={100}
-                          />
-                        </svg>
-                      </span>
-                    </span>
-                    <div
-                      ref={penRef}
-                      className="pointer-events-none absolute left-0 top-0 z-40 will-change-transform"
-                      style={{ opacity: 0 }}
-                      aria-hidden="true"
-                    >
-                      <PenMark />
-                      <span className="pen-ink-dot" />
-                    </div>
-                  </>
+                {/* Subtle separator dot between names in the rows */}
+                {i < founders.length - 1 && (
+                  <span aria-hidden="true" className="ml-5 select-none text-[15px] leading-none text-amber-500/70 sm:ml-7">
+                    ·
+                  </span>
                 )}
 
                 {celebrating && (
-                  <>
-                    {/* One soft expanding glow ring */}
-                    <span className="founder-ring" aria-hidden="true" />
-                    {/* Shine sweep */}
-                    <span className="founder-shine-wrap" aria-hidden="true">
-                      <span className="founder-shine" />
-                    </span>
-                    {/* Subtle gold particles + sparkles */}
-                    <span
-                      className="pointer-events-none absolute left-1/2 top-1/2 z-20"
-                      aria-hidden="true"
-                    >
-                      {PARTICLES.map((c, ci) => (
-                        <span
-                          key={`particle-${ci}`}
-                          className="founder-particle"
-                          style={
-                            {
-                              width: c.size,
-                              height: c.size,
-                              borderRadius: "9999px",
-                              backgroundColor: c.color,
-                              "--particle-angle": `${c.angle}deg`,
-                              "--particle-dist": `${c.dist}px`,
-                              animationDelay: `${c.delay}ms`,
-                            } as CSSProperties
-                          }
-                        />
-                      ))}
-                      {SPARKS.map((s) => (
-                        <span
-                          key={`spark-${s}`}
-                          className="founder-spark"
-                          style={
-                            {
-                              "--spark-angle": `${(360 / SPARKS.length) * s}deg`,
-                              "--spark-delay": `${(s % 3) * 60}ms`,
-                            } as CSSProperties
-                          }
-                        />
-                      ))}
-                    </span>
-                  </>
+                  <span
+                    className="pointer-events-none absolute left-1/2 top-1/2 z-20"
+                    aria-hidden="true"
+                  >
+                    {PARTICLES.map((c, ci) => (
+                      <span
+                        key={`particle-${ci}`}
+                        className="founder-particle"
+                        style={
+                          {
+                            width: c.size,
+                            height: c.size,
+                            borderRadius: "9999px",
+                            backgroundColor: c.color,
+                            "--particle-angle": `${c.angle}deg`,
+                            "--particle-dist": `${c.dist}px`,
+                            animationDelay: `${c.delay}ms`,
+                          } as CSSProperties
+                        }
+                      />
+                    ))}
+                    {SPARKS.map((spark) => (
+                      <span
+                        key={`spark-${spark}`}
+                        className="founder-spark"
+                        style={
+                          {
+                            "--spark-angle": `${(360 / SPARKS.length) * spark}deg`,
+                            "--spark-delay": `${(spark % 3) * 60}ms`,
+                          } as CSSProperties
+                        }
+                      />
+                    ))}
+                  </span>
                 )}
               </li>
             );
