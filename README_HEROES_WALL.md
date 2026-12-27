@@ -1,5 +1,27 @@
 # RegTrust Founders Wall — what changed & how to deploy
 
+**v10 (27 Dec 2026, Prince's idea): simple underline, drawn by the
+pen.** Prince asked how anyone will know the surname belongs to the
+name with the gap between them, and suggested a simple underline
+drawn after the full name is written, with the pen drawing the line
+too. Implemented: every settled founder name now has a simple
+permanent underline (thin gold/amber ink, slight hand-drawn curve,
+exactly the full-name width — one underline = one person; existing
+names like Sunita get it on load). Animation sequence: pen writes
+the full name letter-by-letter (unchanged sharp sync, underline
+undrawn) -> pen arcs back underneath to the start (~380ms) -> pen
+draws the underline left-to-right in one smooth stroke (~450-600ms
+by name length, tip exactly on the line, reveal synced to tip) ->
+pen lifts away, celebrate glow/particles; underline stays forever,
+settling from bright gold to softer gold for the newest name. Gold
+separator dot between people kept (grouping doubly clear; gap between
+people stays larger than the name-surname gap). Row gap increased so
+underlines clear the next row. Unchanged: nowrap/no-wrap fix,
+auto-scale, no circle/pill, flowing rows, compact zoom, one consent
+checkbox exact text, no autocomplete, API/data/logic,
+reduced-motion (name + underline appear with highlight) and failure
+fallbacks.
+
 **v9 (27 Dec 2026, Prince's real-test feedback): no wrap, no circle,
 ink-on-paper names.** Prince tested with "Sunita": "Sunit" wrote
 perfectly, then the last "a" dropped to the next line and clubbed.

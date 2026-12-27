@@ -232,9 +232,13 @@ export default function HeroesWall() {
    * Every character is measured in place; each one sharpens into view
    * exactly as the pen tip passes it (blur -> crisp, tiny rise), with a
    * natural handwriting rhythm — capitals and wide letters take a touch
-   * longer, spaces are a micro-pause with the pen lifted. The ink
-   * flourish underline draws in sync underneath. Then the pen lifts
-   * away with a small flourish and the crisp name settles.
+   * longer, spaces are a micro-pause with the pen lifted. Once the
+   * full name is written, the pen arcs back to the start underneath
+   * and draws one simple underline left-to-right in a single stroke
+   * (tip exactly on the line, reveal synced to the tip) — one
+   * underline = one person, so name + surname read as one unit. The
+   * underline stays permanently. Then the pen lifts away with a
+   * small flourish and the crisp name settles.
    */
   const runPenWrite = useCallback(
     (index: number, name: string, onDone: () => void) => {
@@ -287,8 +291,13 @@ export default function HeroesWall() {
       const first = spans[0];
       const last = spans[spans.length - 1];
       const ENTER_MS = 460;
+      // After the name: pen arcs back underneath, draws the underline
+      // in one stroke, then lifts away.
+      const RETURN_MS = 380;
+      const UNDERLINE_MS = clamp(380 + nameChars.length * 11, 450, 600);
       const LIFT_MS = 480;
-      const total = ENTER_MS + writeMs + LIFT_MS;
+      const underlineY = last.baseY + 7;
+      const total = ENTER_MS + writeMs + RETURN_MS + UNDERLINE_MS + LIFT_MS;
 
       // Start: every letter invisible, underline undrawn.
       spans.forEach((g) => {
@@ -351,17 +360,69 @@ export default function HeroesWall() {
               s.el.style.opacity = "0";
             }
           });
+          // Underline stays undrawn while the name is being written —
+          // the pen draws it afterwards, as its own stroke.
+          if (ink) ink.style.strokeDashoffset = "100";
+        } else if (elapsed < ENTER_MS + writeMs + RETURN_MS) {
+          // Name finished crisp; pen lifts and arcs back to the start,
+          // underneath the name, ready to draw the underline.
+          const t = clamp(
+            (elapsed - ENTER_MS - writeMs) / RETURN_MS,
+            0,
+            1
+          );
+          const e = t * t * (3 - 2 * t);
+          const x = last.right + (first.left - last.right) * e;
+          const y =
+            last.baseY +
+            (underlineY - last.baseY) * e -
+            Math.sin(t * Math.PI) * 30;
+          targetRotation = -9 * Math.sin(t * Math.PI);
+          pen.style.opacity = "1";
+          pen.style.transform = `translate(${x}px, ${y}px) rotate(${rotation.toFixed(2)}deg)`;
+          spans.forEach((s) => {
+            s.el.style.opacity = "1";
+            s.el.style.filter = "blur(0px)";
+          });
+          if (ink) ink.style.strokeDashoffset = "100";
+        } else if (
+          elapsed <
+          ENTER_MS + writeMs + RETURN_MS + UNDERLINE_MS
+        ) {
+          // One smooth underline stroke, left to right. The line
+          // reveal and the pen tip share the same eased progress, so
+          // the tip is always exactly at the end of the drawn line.
+          const t = clamp(
+            (elapsed - ENTER_MS - writeMs - RETURN_MS) / UNDERLINE_MS,
+            0,
+            1
+          );
+          const e =
+            t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+          const x = first.left + (last.right - first.left) * e;
+          // Follow the line's gentle hand-drawn sag.
+          const y = underlineY + Math.sin(e * Math.PI) * 1.6 - e * 0.8;
+          targetRotation = -2.5 * Math.sin(t * Math.PI);
+          pen.style.opacity = "1";
+          pen.style.transform = `translate(${x}px, ${y}px) rotate(${rotation.toFixed(2)}deg)`;
+          spans.forEach((s) => {
+            s.el.style.opacity = "1";
+            s.el.style.filter = "blur(0px)";
+          });
           if (ink) {
-            ink.style.strokeDashoffset = String(
-              100 - clamp(wt / writeMs, 0, 1) * 100
-            );
+            ink.style.strokeDashoffset = String(100 - e * 100);
           }
         } else if (elapsed < total) {
-          // Finished crisp; pen lifts away with a small flourish.
-          const t = clamp((elapsed - ENTER_MS - writeMs) / LIFT_MS, 0, 1);
+          // Underline drawn; pen lifts away with a small flourish.
+          const t = clamp(
+            (elapsed - ENTER_MS - writeMs - RETURN_MS - UNDERLINE_MS) /
+              LIFT_MS,
+            0,
+            1
+          );
           const e = t * t * (3 - 2 * t);
           const x = last.right + 58 * e;
-          const y = last.baseY - 56 * e - Math.sin(e * Math.PI) * 14;
+          const y = underlineY - 56 * e - Math.sin(e * Math.PI) * 14;
           targetRotation = -13 * e;
           pen.style.opacity = String(1 - t);
           pen.style.transform = `translate(${x}px, ${y}px) rotate(${rotation.toFixed(2)}deg)`;
@@ -533,7 +594,7 @@ export default function HeroesWall() {
         </div>
       ) : (
         <ol
-          className="mt-9 flex flex-wrap items-baseline justify-center gap-x-5 gap-y-4 px-1 sm:mt-10 sm:gap-x-7 sm:gap-y-5"
+          className="mt-9 flex flex-wrap items-baseline justify-center gap-x-5 gap-y-7 px-1 pb-1.5 sm:mt-10 sm:gap-x-7 sm:gap-y-8"
           aria-label="Founders Wall names in registration order"
         >
           {founders.map((f, i) => {
@@ -568,31 +629,39 @@ export default function HeroesWall() {
                     {f.name}
                   </span>
 
-                  {/* Gold ink flourish under the newest name, fading
-                      back to plain ink once the moment passes */}
-                  {isNew && !isPending && (
+                  {/* Simple permanent underline under every full name —
+                      one underline = one person, so name + surname read
+                      as one unit. The pen draws it right after writing
+                      the name; for the newest name it settles from
+                      bright gold to softer gold, but never disappears.
+                      Hidden only while the slot is still pending (the
+                      writing layer draws its own copy in sync). */}
+                  {!isPending && (
                     <svg
-                      className="founder-ink-underline pointer-events-none absolute -bottom-[4px] left-0 h-[9px] w-full overflow-visible"
+                      className={`founder-underline pointer-events-none absolute -bottom-[4px] left-0 h-[9px] w-full overflow-visible ${
+                        isNew ? "founder-underline-new" : ""
+                      }`}
                       viewBox="0 0 100 9"
                       preserveAspectRatio="none"
                       aria-hidden="true"
                     >
                       <defs>
-                        <linearGradient id="ink-flourish-settled" x1="0" y1="0" x2="1" y2="0">
+                        <linearGradient id={`ink-underline-${i}`} x1="0" y1="0" x2="1" y2="0">
                           <stop offset="0%" stopColor="#f59e0b" />
-                          <stop offset="45%" stopColor="#d97706" />
-                          <stop offset="100%" stopColor="#2563eb" />
+                          <stop offset="55%" stopColor="#d97706" />
+                          <stop offset="100%" stopColor="#b45309" />
                         </linearGradient>
                       </defs>
                       <path
-                        d="M1 5.5 C 28 1.5, 62 8.5, 99 3.5"
+                        d="M1 5 C 30 3.2, 70 6.8, 99 4.2"
                         fill="none"
-                        stroke="url(#ink-flourish-settled)"
-                        strokeWidth="2.4"
+                        stroke={`url(#ink-underline-${i})`}
+                        strokeWidth="2.2"
                         strokeLinecap="round"
                         vectorEffect="non-scaling-stroke"
                         pathLength={100}
                         strokeDasharray={100}
+                        strokeDashoffset={0}
                       />
                     </svg>
                   )}
@@ -606,7 +675,6 @@ export default function HeroesWall() {
                         aria-hidden="true"
                       >
                         <span className="relative inline-block whitespace-nowrap">
-                          <span className="absolute -bottom-[3px] left-0 h-px w-full bg-slate-300/50" />
                           <span
                             className="handwriting block whitespace-nowrap leading-[1.15]"
                             style={{ fontSize }}
@@ -623,8 +691,12 @@ export default function HeroesWall() {
                               </span>
                             ))}
                           </span>
+                          {/* Same underline geometry as the settled
+                              copy, so there is zero jump when the
+                              writing layer hands over. Undrawn until
+                              the pen's underline stroke. */}
                           <svg
-                            className="absolute -bottom-[5px] left-0 h-[9px] w-full overflow-visible"
+                            className="absolute -bottom-[4px] left-0 h-[9px] w-full overflow-visible"
                             viewBox="0 0 100 9"
                             preserveAspectRatio="none"
                             aria-hidden="true"
@@ -632,16 +704,16 @@ export default function HeroesWall() {
                             <defs>
                               <linearGradient id="ink-flourish" x1="0" y1="0" x2="1" y2="0">
                                 <stop offset="0%" stopColor="#f59e0b" />
-                                <stop offset="45%" stopColor="#d97706" />
-                                <stop offset="100%" stopColor="#2563eb" />
+                                <stop offset="55%" stopColor="#d97706" />
+                                <stop offset="100%" stopColor="#b45309" />
                               </linearGradient>
                             </defs>
                             <path
                               ref={writeInkRef}
-                              d="M1 5.5 C 28 1.5, 62 8.5, 99 3.5"
+                              d="M1 5 C 30 3.2, 70 6.8, 99 4.2"
                               fill="none"
                               stroke="url(#ink-flourish)"
-                              strokeWidth="2.4"
+                              strokeWidth="2.2"
                               strokeLinecap="round"
                               vectorEffect="non-scaling-stroke"
                               pathLength={100}

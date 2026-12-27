@@ -222,15 +222,19 @@ select.field option {
   text-shadow: 0 0 14px rgba(245, 158, 11, 0.45), 0 0 3px rgba(245, 158, 11, 0.35);
 }
 
-/* Gold ink flourish under the newest name: draws in, holds, fades */
-@keyframes founderInkUnderline {
-  0% { stroke-dashoffset: 100; opacity: 1; }
-  14% { stroke-dashoffset: 0; opacity: 1; }
-  82% { stroke-dashoffset: 0; opacity: 1; }
-  100% { stroke-dashoffset: 0; opacity: 0; }
+/* Simple permanent underline under every full name — one underline =
+   one person (name + surname grouped). Soft gold ink, never fades out.
+   The pen draws it after writing the name; the newest name's line
+   settles from bright gold to the same softer gold as everyone else. */
+.founder-underline path {
+  opacity: 0.78;
 }
-.founder-ink-underline path {
-  animation: founderInkUnderline 5s cubic-bezier(0.22, 1, 0.36, 1) both;
+@keyframes founderUnderlineSettle {
+  0% { opacity: 1; }
+  100% { opacity: 0.78; }
+}
+.founder-underline-new path {
+  animation: founderUnderlineSettle 5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* A few subtle gold particles drifting out on landing */
@@ -319,7 +323,7 @@ select.field option {
   .pen-ink-dot,
   .founder-pop,
   .founder-celebrate,
-  .founder-ink-underline path,
+  .founder-underline-new path,
   .founder-particle,
   .founder-spark {
     animation: none;
