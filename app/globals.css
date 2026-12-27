@@ -10,6 +10,22 @@ body {
 body {
   @apply bg-[#f7f6f3] text-slate-900 antialiased;
   overflow-x: hidden;
+  letter-spacing: -0.011em;
+  text-rendering: optimizeLegibility;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Visible, consistent keyboard focus everywhere */
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid #3766ff;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Small caps eyebrow used across sections */
+.eyebrow {
+  @apply text-[11px] font-semibold uppercase tracking-[0.24em] text-brand-600;
 }
 
 ::selection {
@@ -23,26 +39,35 @@ body {
 /* ————— Paper background: subtle grid + warm wash ————— */
 .paper-bg {
   background:
-    linear-gradient(rgba(15, 23, 42, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(15, 23, 42, 0.035) 1px, transparent 1px),
+    radial-gradient(1100px 520px at 50% -180px, rgba(55, 102, 255, 0.09), transparent 65%),
+    radial-gradient(700px 420px at 88% 0%, rgba(245, 158, 11, 0.05), transparent 60%),
+    linear-gradient(rgba(15, 23, 42, 0.024) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 23, 42, 0.024) 1px, transparent 1px),
     #f7f6f3;
-  background-size: 56px 56px, 56px 56px, auto;
+  background-size: auto, auto, 56px 56px, 56px 56px, auto;
 }
 
 /* ————— Cards ————— */
 .card {
-  @apply border border-slate-200 bg-white;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 32px -12px rgba(15, 23, 42, 0.08);
+  @apply border border-slate-200/90 bg-white;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 12px 36px -16px rgba(15, 23, 42, 0.1);
 }
 
 .card-strong {
-  @apply border border-slate-200 bg-white;
-  box-shadow: 0 2px 4px rgba(15, 23, 42, 0.05), 0 24px 64px -24px rgba(15, 23, 42, 0.16);
+  @apply border border-slate-200/90 bg-white;
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 28px 72px -28px rgba(15, 23, 42, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 /* ————— Inputs ————— */
 .field {
-  @apply w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-100;
+  /* 16px on phone prevents iOS focus zoom; 48px tap target */
+  @apply min-h-[3rem] w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-900 shadow-[inset_0_1px_2px_rgba(15,23,42,0.04)] outline-none transition duration-200 placeholder:text-slate-400 hover:border-slate-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 sm:text-[15px];
+}
+.field[aria-invalid="true"] {
+  @apply border-red-300 focus:border-red-400 focus:ring-red-500/10;
 }
 
 select.field option {
@@ -52,21 +77,26 @@ select.field option {
 
 /* ————— Buttons ————— */
 .btn-primary {
-  @apply w-full rounded-lg bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-brand-600 active:scale-[0.99];
-  box-shadow: 0 10px 24px -10px rgba(15, 23, 42, 0.4);
+  @apply flex min-h-[3.25rem] w-full items-center justify-center gap-2.5 rounded-xl bg-slate-900 px-4 py-3 text-[15px] font-semibold tracking-[0.01em] text-white transition duration-200 hover:bg-brand-600 active:scale-[0.99];
+  box-shadow: 0 14px 28px -12px rgba(15, 23, 42, 0.45), inset 0 1px 0 rgba(255,255,255,0.14);
 }
 .btn-primary:disabled {
-  @apply cursor-not-allowed opacity-40;
+  @apply cursor-not-allowed opacity-45 saturate-50;
   box-shadow: none;
 }
 
+/* Button loading spinner */
+.spinner {
+  @apply h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-white/35 border-t-white;
+}
+
 .btn-primary-blue {
-  @apply inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700 active:scale-[0.98];
+  @apply inline-flex min-h-[2.875rem] items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white transition duration-200 hover:bg-brand-700 active:scale-[0.98];
   box-shadow: 0 10px 24px -10px rgba(33, 69, 245, 0.5);
 }
 
 .btn-quiet {
-  @apply inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:border-slate-400 hover:bg-slate-50;
+  @apply inline-flex min-h-[2.75rem] items-center justify-center gap-2 rounded-full border border-slate-300 bg-white/80 px-4 py-2 text-sm font-medium text-slate-700 backdrop-blur transition duration-200 hover:border-slate-400 hover:bg-white hover:text-slate-900;
 }
 
 /* ————— Reveal on scroll ————— */
@@ -189,7 +219,7 @@ select.field option {
 .founder-ring {
   position: absolute;
   inset: 0;
-  border-radius: 1rem;
+  border-radius: 9999px;
   border: 1.5px solid rgba(245, 158, 11, 0.5);
   pointer-events: none;
   opacity: 0;
@@ -265,7 +295,44 @@ select.field option {
   }
 }
 
+/* ————— Entrance + loading skeleton ————— */
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.rise {
+  animation: riseIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.rise-1 { animation-delay: 0.08s; }
+.rise-2 { animation-delay: 0.16s; }
+.rise-3 { animation-delay: 0.24s; }
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: #eef1f6;
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, rgba(255,255,255,0.85) 50%, transparent 80%);
+  transform: translateX(-100%);
+  animation: skeletonSweep 1.6s ease-in-out infinite;
+}
+@keyframes skeletonSweep {
+  to { transform: translateX(100%); }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .rise,
+  .skeleton::after,
+  .reveal {
+    animation: none;
+    transition: none;
+    opacity: 1;
+    transform: none;
+  }
   .founder-pop,
   .founder-celebrate,
   .founder-ring,

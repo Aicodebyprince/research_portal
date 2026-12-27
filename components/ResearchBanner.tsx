@@ -1,10 +1,11 @@
 export default function ResearchBanner() {
   return (
-    <div className="card rounded-2xl border-l-4 !border-l-brand-600 p-5">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-brand-600">
+    <div className="card rounded-3xl p-6 sm:p-7">
+      <p className="eyebrow flex items-center gap-2">
+        <span className="h-1.5 w-1.5 rounded-full bg-brand-600" aria-hidden="true" />
         Research notice
       </p>
-      <p className="mt-2 text-sm leading-relaxed text-slate-600">
+      <p className="mt-3 text-sm leading-relaxed text-slate-600">
         This portal supports{" "}
         <span className="font-semibold text-slate-900">
           MSc Computer Science research on registration security and user behavior.

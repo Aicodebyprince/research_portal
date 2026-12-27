@@ -102,9 +102,9 @@ export default function RegistrationForm() {
 
   if (state === "success") {
     return (
-      <div className="card-strong rounded-3xl p-8 text-center sm:p-10">
-        <div className="founder-pop mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-2xl text-emerald-700 ring-1 ring-emerald-200">
-          ✓
+      <div className="card-strong rounded-[1.75rem] p-8 text-center sm:p-10" role="status">
+        <div className="founder-pop mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 ring-1 ring-emerald-200" aria-hidden="true">
+          <svg viewBox="0 0 24 24" className="h-6 w-6 text-emerald-700" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </div>
         <h2 className="font-serif-display mt-5 break-words text-2xl font-semibold tracking-tight text-slate-900 [overflow-wrap:anywhere] sm:text-3xl">
           You&apos;re in, {registeredName}!
@@ -114,7 +114,7 @@ export default function RegistrationForm() {
           <span className="font-semibold text-slate-700">Founders Wall</span>{" "}
           below — it stays there, in the order you joined.
         </p>
-        <p className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-emerald-700">
+        <p className="mt-5 inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200/70">
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
           Contribution recorded
         </p>
@@ -133,21 +133,26 @@ export default function RegistrationForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="card-strong rounded-2xl p-6 sm:p-8"
-      autoComplete="off"
+      className="card-strong rounded-[1.75rem] p-6 sm:p-8"
+      aria-label="Research registration form"
     >
-      <div>
-        <h2 className="font-serif-display text-xl font-semibold text-slate-900">
-          Create your account
-        </h2>
-        <p className="mt-1 text-xs text-slate-500">
-          Signals are captured automatically in the background while you fill this form.
-        </p>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h2 className="font-serif-display text-[22px] font-semibold tracking-tight text-slate-900">
+            Create your account
+          </h2>
+          <p className="mt-1 text-[13px] leading-relaxed text-slate-500">
+            Name and email only. No password.
+          </p>
+        </div>
+        <span className="shrink-0 rounded-full bg-brand-50 px-3 py-1.5 text-[11px] font-semibold text-brand-700 ring-1 ring-brand-100">
+          1 minute
+        </span>
       </div>
 
       <div className="mt-6 space-y-4">
         <div>
-          <label htmlFor="fullName" className="block text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <label htmlFor="fullName" className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
             Full Name
           </label>
           <input
@@ -157,16 +162,20 @@ export default function RegistrationForm() {
             required
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
-            className="field mt-1.5"
-            placeholder="Jane Doe"
+            className="field mt-2"
+            placeholder="Your full name"
+            autoCapitalize="words"
+            spellCheck={false}
+            aria-invalid={fieldErrors.fullName ? true : undefined}
+            aria-describedby={fieldErrors.fullName ? "fullName-error" : undefined}
           />
           {fieldErrors.fullName && (
-            <p className="mt-1 text-xs text-red-600">{fieldErrors.fullName}</p>
+            <p id="fullName-error" role="alert" className="mt-1.5 text-xs font-medium text-red-600">{fieldErrors.fullName}</p>
           )}
         </div>
 
         <div>
-          <label htmlFor="email" className="block text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <label htmlFor="email" className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
             Email
           </label>
           <input
@@ -176,20 +185,27 @@ export default function RegistrationForm() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="field mt-1.5"
-            placeholder="jane@example.com"
+            className="field mt-2"
+            placeholder="you@example.com"
+            inputMode="email"
+            autoCapitalize="none"
+            spellCheck={false}
+            aria-invalid={fieldErrors.email ? true : undefined}
+            aria-describedby={fieldErrors.email ? "email-error" : undefined}
           />
-          {fieldErrors.email && <p className="mt-1 text-xs text-red-600">{fieldErrors.email}</p>}
+          {fieldErrors.email && (
+            <p id="email-error" role="alert" className="mt-1.5 text-xs font-medium text-red-600">{fieldErrors.email}</p>
+          )}
         </div>
 
         {/* The ONE checkbox: research consent + Founders Wall name display. */}
-        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+        <label className="flex cursor-pointer items-start gap-3.5 rounded-2xl border border-slate-200 bg-slate-50/80 p-4 transition duration-200 hover:border-slate-300 has-[:checked]:border-brand-300 has-[:checked]:bg-brand-50/70 has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-brand-500/15 sm:p-5">
           <input
             id="consent"
             type="checkbox"
             checked={consentGiven}
             onChange={(e) => setConsentGiven(e.target.checked)}
-            className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-brand-600 accent-brand-600"
+            className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded-md border-slate-300 accent-brand-600"
           />
           <span className="text-[13px] leading-relaxed text-slate-600">
             I consent to having my registration behavior, device and network
@@ -205,18 +221,35 @@ export default function RegistrationForm() {
         </label>
 
         {errorMessage && (
-          <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-            {errorMessage}
+          <div role="alert" className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-relaxed text-red-700">
+            <svg viewBox="0 0 20 20" className="mt-0.5 h-4 w-4 shrink-0" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8.25" stroke="currentColor" strokeWidth="1.8" /><path d="M10 6v4.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><circle cx="10" cy="13.6" r="1" fill="currentColor" /></svg>
+            <span>{errorMessage}</span>
           </div>
         )}
 
         <button
           type="submit"
           disabled={state === "submitting" || !consentGiven}
+          aria-busy={state === "submitting"}
           className="btn-primary"
         >
-          {state === "submitting" ? "Submitting…" : "Register →"}
+          {state === "submitting" ? (
+            <>
+              <span className="spinner" aria-hidden="true" />
+              Submitting…
+            </>
+          ) : (
+            <>
+              Register
+              <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" aria-hidden="true"><path d="M3.5 10h12M11 5l5 5-5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            </>
+          )}
         </button>
+        {!consentGiven && state !== "submitting" && (
+          <p className="-mt-1 text-center text-[11px] text-slate-400">
+            Tick the consent box above to continue.
+          </p>
+        )}
 
         <p className="text-center text-[11px] leading-relaxed text-slate-400">
           Typing rhythm, mouse movement and session timing are captured automatically

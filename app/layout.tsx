@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Fraunces } from "next/font/google";
 import "./globals.css";
 
@@ -11,9 +11,21 @@ const serif = Fraunces({
 });
 
 export const metadata: Metadata = {
-  title: "RegTrust — Registration Behavior Research Portal",
+  title: "RegTrust — MSc Registration Research",
   description:
-    "MSc Computer Science research portal by Prince Sherathiya, collecting behavioral, device, and contextual data during user registration to study registration security and user behavior.",
+    "Participate in MSc Computer Science research on registration security. Register in under a minute and watch your name glide onto the RegTrust Founders Wall. Emails are never shown publicly.",
+  openGraph: {
+    title: "RegTrust — MSc Registration Research",
+    description:
+      "Register in under a minute, help protect real users from fake registrations, and watch your name glide onto the Founders Wall.",
+    type: "website",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#f7f6f3",
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default function RootLayout({

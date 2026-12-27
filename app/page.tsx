@@ -99,13 +99,13 @@ export default function HomePage() {
   const topRef = useRef<HTMLDivElement>(null);
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 pb-12 pt-6 sm:px-6 lg:px-8">
+    <main className="mx-auto w-full max-w-6xl px-5 pb-14 pt-6 sm:px-8 sm:pt-8 lg:px-10">
       {/* ——— Header ——— */}
-      <header className="flex items-center justify-between border-b border-slate-200 pb-5">
+      <header className="rise flex items-center justify-between gap-4 border-b border-slate-900/10 pb-6">
         <div className="flex items-center gap-3">
           <ShieldMark />
           <div>
-            <p className="text-base font-bold tracking-tight text-slate-900">
+            <p className="text-[17px] font-bold leading-tight tracking-tight text-slate-900">
               RegTrust
             </p>
             <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-slate-500">
@@ -114,49 +114,51 @@ export default function HomePage() {
           </div>
         </div>
         <div className="flex items-center gap-4">
-          <span className="hidden items-center gap-2 text-xs font-medium text-slate-500 sm:flex">
+          <span className="hidden items-center gap-2 rounded-full border border-slate-200 bg-white/80 px-3.5 py-2 text-xs font-medium text-slate-600 shadow-[0_1px_2px_rgba(15,23,42,0.04)] backdrop-blur sm:flex">
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
             </span>
-            Study open · MSC Computer Science
+            Study open · MSc Computer Science
           </span>
-          <a href="/admin" className="btn-quiet !px-3.5 !py-2 text-xs">
+          <a href="/admin" className="btn-quiet !min-h-[2.75rem] !px-4 text-xs font-semibold">
             Researcher access
           </a>
         </div>
       </header>
 
       {/* ——— FORM FIRST ——— */}
-      <section ref={topRef} className="mx-auto mt-10 max-w-lg sm:mt-14">
-        <p className="text-center text-[11px] font-semibold uppercase tracking-[0.25em] text-brand-600">
-          Research Study · Registration Behavior
-        </p>
-        <h1 className="font-serif-display mt-3 text-center text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
+      <section ref={topRef} id="register" className="mx-auto mt-12 max-w-lg scroll-mt-8 sm:mt-16">
+        <div className="rise rise-1 flex items-center justify-center gap-3">
+          <span aria-hidden="true" className="h-px w-8 bg-gradient-to-r from-transparent to-brand-300" />
+          <p className="eyebrow">Research Study · Registration Behavior</p>
+          <span aria-hidden="true" className="h-px w-8 bg-gradient-to-l from-transparent to-brand-300" />
+        </div>
+        <h1 className="font-serif-display rise rise-2 mt-4 text-center text-4xl font-semibold leading-[1.08] tracking-tight text-slate-900 sm:text-5xl">
           Participate in the study
         </h1>
-        <p className="mx-auto mt-2 max-w-sm text-center text-sm leading-relaxed text-slate-500">
+        <p className="rise rise-2 mx-auto mt-4 max-w-md text-center text-[15px] leading-relaxed text-slate-500">
           Under a minute to complete. No account, no spam — your data helps protect
           real users from fake registrations.
         </p>
+        <ul className="rise rise-3 mt-6 flex flex-wrap items-center justify-center gap-2 text-xs font-medium text-slate-600" aria-label="Study assurances">
+          {["Under a minute", "Email never public", "MSc Computer Science research"].map((t) => (
+            <li key={t} className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/85 px-3 py-1.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+              <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 text-emerald-600" fill="none" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              {t}
+            </li>
+          ))}
+        </ul>
 
-        <div className="mt-7">
+        <div className="rise rise-3 mt-8">
           <RegistrationForm />
         </div>
-
-        <p className="mt-4 text-center text-xs text-slate-400">
-          Researcher?{" "}
-          <a href="/admin" className="link-sweep font-semibold text-brand-600">
-            Open the Admin Panel
-          </a>{" "}
-          for counts &amp; dataset export.
-        </p>
       </section>
 
       {/* ——— Founders Wall ———
           Wider than the form column on laptop/desktop so many founder
           cards sit in one row; full-width and clean on phone. */}
-      <section className="mx-auto mt-12 w-full sm:mt-16">
+      <section className="mx-auto mt-14 w-full sm:mt-20">
         <HeroesWall />
       </section>
 
@@ -172,9 +174,9 @@ export default function HomePage() {
         </div>
         <div className="mt-6 grid gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 sm:grid-cols-3">
           {STEPS.map((s) => (
-            <div key={s.n} className="bg-white p-6 transition hover:bg-slate-50">
-              <p className="font-serif-display text-sm font-semibold text-brand-600">{s.n}</p>
-              <p className="mt-2 text-base font-bold text-slate-900">{s.title}</p>
+            <div key={s.n} className="bg-white p-6 transition duration-300 hover:bg-slate-50/80 sm:p-7">
+              <p className="font-serif-display text-sm font-semibold tracking-wide text-amber-600">{s.n}</p>
+              <p className="mt-2.5 text-base font-bold tracking-tight text-slate-900">{s.title}</p>
               <p className="mt-1.5 text-sm leading-relaxed text-slate-500">{s.desc}</p>
             </div>
           ))}
@@ -193,7 +195,7 @@ export default function HomePage() {
         </div>
         <div className="mt-2 divide-y divide-slate-200">
           {SIGNALS.map((s, i) => (
-            <div key={s.label} className="grid grid-cols-[auto_1fr] items-baseline gap-4 py-4 sm:grid-cols-[200px_1fr]">
+            <div key={s.label} className="-mx-3 grid grid-cols-[auto_1fr] items-baseline gap-4 rounded-xl px-3 py-4 transition duration-300 hover:bg-white/70 sm:grid-cols-[220px_1fr]">
               <p className="text-sm font-bold text-slate-900">
                 <span className="mr-2 font-mono text-xs font-normal text-brand-600">0{i + 1}</span>
                 {s.label}
@@ -206,15 +208,15 @@ export default function HomePage() {
 
       {/* ——— Promises + researcher ——— */}
       <section className="reveal mt-16 grid gap-6 lg:grid-cols-[1.1fr_1fr]">
-        <div className="card rounded-2xl p-6 sm:p-7">
+        <div className="card rounded-3xl p-6 sm:p-8">
           <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-brand-600">
             Our commitments
           </p>
           <div className="mt-5 space-y-5">
             {PROMISES.map((p) => (
               <div key={p.title} className="flex gap-3.5">
-                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-[11px] font-bold text-emerald-700">
-                  ✓
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-50 ring-1 ring-emerald-200/80" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" className="h-3 w-3 text-emerald-700" fill="none"><path d="M3 8.5l3.2 3L13 4.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
                 </span>
                 <div>
                   <p className="text-sm font-bold text-slate-900">{p.title}</p>
@@ -227,8 +229,8 @@ export default function HomePage() {
 
         <div className="flex flex-col gap-6">
           <ResearchBanner />
-          <div className="card flex items-center gap-4 rounded-2xl p-6">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-slate-900 text-sm font-bold text-white">
+          <div className="card flex items-center gap-4 rounded-3xl p-6">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-slate-900 to-brand-700 text-sm font-bold tracking-wide text-white shadow-[0_10px_20px_-10px_rgba(15,23,42,0.6)]" aria-hidden="true">
               PS
             </div>
             <div className="min-w-0">
@@ -237,7 +239,7 @@ export default function HomePage() {
                 MSc Computer Science · RegTrust Research · @Aicodebyprince
               </p>
             </div>
-            <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-emerald-600">
+            <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200/70">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
               Live
             </span>
@@ -246,14 +248,17 @@ export default function HomePage() {
       </section>
 
       {/* ——— Footer ——— */}
-      <footer className="mt-20 flex flex-col items-center gap-2 border-t border-slate-200 pt-8 text-center">
+      <footer className="mt-24 flex flex-col items-center gap-2.5 border-t border-slate-900/10 pb-2 pt-10 text-center">
         <ShieldMark className="h-7 w-7 opacity-80" />
         <p className="text-sm font-medium text-slate-600">
           RegTrust — studying registration behavior to protect real users.
         </p>
-        <p className="text-xs text-slate-400">
+        <p className="text-xs leading-relaxed text-slate-400">
           No fraud decisions are made from this data. Academic use only.
         </p>
+        <a href="/admin" className="link-sweep mt-2 inline-flex min-h-[2.75rem] items-center text-xs font-medium text-slate-400 transition hover:text-slate-600">
+          Researcher access
+        </a>
       </footer>
     </main>
   );

@@ -1,5 +1,15 @@
 # RegTrust Founders Wall — what changed & how to deploy
 
+**v6 (27 Dec 2026, Prince's call): 10/10 professional & clean whole-page
+polish.** Visual only — no logic/API/data/SQL change, exact consent text,
+one checkbox, simple names only, v5 no-flip glide kept. Design system
+tightened (spacing/type/radius/shadows, warm wash background, focus-visible
+rings, reduced-motion), hero trust pills, premium form (48px inputs, 16px
+phone text, autocomplete, aria errors, spinner button, consent row states),
+wall skeleton loading + premium empty state with register anchor, pill-shaped
+equal-height name slots, refined steps/signals/commitments/researcher/footer,
+discreet researcher access, metadata/viewport polish.
+
 **v5 (27 Dec 2026, Prince's call): professional, smooth, premium — no flip.**
 The roller coaster is gone. After Register and the brief
 "You're in, <Name>!", one thin elegant line (blue→gold gradient, soft

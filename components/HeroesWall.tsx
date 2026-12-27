@@ -393,16 +393,18 @@ export default function HeroesWall() {
     <div
       ref={wallRef}
       id="founders-wall"
-      className="card scroll-mt-6 rounded-3xl p-5 sm:p-8 lg:p-10"
+      className="card scroll-mt-6 rounded-[1.75rem] p-6 sm:p-10 lg:p-12"
     >
       <div className="mx-auto max-w-2xl text-center">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-brand-600">
-          Real humans · Real research
-        </p>
-        <h2 className="font-serif-display mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
+        <div className="flex items-center justify-center gap-3">
+          <span aria-hidden="true" className="h-px w-8 bg-gradient-to-r from-transparent to-amber-300" />
+          <p className="eyebrow !text-amber-600">Real humans · Real research</p>
+          <span aria-hidden="true" className="h-px w-8 bg-gradient-to-l from-transparent to-amber-300" />
+        </div>
+        <h2 className="font-serif-display mt-3 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
           Founders Wall
         </h2>
-        <p className="mt-2 text-sm leading-relaxed text-slate-500">
+        <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate-500 sm:text-[15px]">
           The real humans who helped build RegTrust, in the order they
           joined. Register above and watch your name glide into its
           place on the wall.
@@ -410,21 +412,33 @@ export default function HeroesWall() {
       </div>
 
       {wall === null ? (
-        <p className="mt-8 text-center text-sm text-slate-400">
-          Loading the wall…
-        </p>
+        <div className="mt-9" aria-busy="true">
+          <span className="sr-only">Loading the Founders Wall</span>
+          <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4" aria-hidden="true">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div key={i} className="skeleton min-h-[3.5rem] rounded-full" />
+            ))}
+          </div>
+        </div>
       ) : founders.length === 0 ? (
-        <div className="mx-auto mt-8 max-w-xl rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-5 py-10 text-center sm:py-12">
-          <p className="font-serif-display text-lg font-semibold text-slate-900">
+        <div className="mx-auto mt-9 max-w-xl rounded-3xl border border-dashed border-slate-300/90 bg-gradient-to-b from-slate-50 to-white px-6 py-12 text-center sm:py-14">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-50 ring-1 ring-amber-200/80" aria-hidden="true">
+            <svg viewBox="0 0 24 24" className="h-5 w-5 text-amber-600" fill="none"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" /><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z" fill="currentColor" /></svg>
+          </div>
+          <p className="font-serif-display mt-5 text-xl font-semibold tracking-tight text-slate-900">
             Be the first name on this wall
           </p>
-          <p className="mx-auto mt-1.5 max-w-sm text-sm leading-relaxed text-slate-500">
+          <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-slate-500">
             Register above and your name will glide smoothly into its
             place on the Founders Wall.
           </p>
+          <a href="#register" className="btn-primary-blue mt-6">
+            Register above
+            <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" aria-hidden="true"><path d="M10 16.5v-12M5 9l5-5 5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </a>
         </div>
       ) : (
-        <ol className="mt-7 grid auto-rows-fr grid-cols-1 gap-3 min-[480px]:grid-cols-2 sm:mt-8 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
+        <ol className="mt-9 grid auto-rows-fr grid-cols-1 gap-3 min-[480px]:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4" aria-label="Founders Wall names in registration order">
           {founders.map((f, i) => {
             const isNew = highlight === i;
             const isPending = pending === i;
@@ -435,7 +449,7 @@ export default function HeroesWall() {
                 ref={(el) => {
                   entryRefs.current[i] = el;
                 }}
-                className={`relative flex h-full min-w-0 items-center justify-center rounded-2xl border px-4 py-4 text-center shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition duration-300 motion-safe:hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-12px_rgba(15,23,42,0.18)] ${
+                className={`relative flex h-full min-h-[3.5rem] min-w-0 items-center justify-center rounded-full border px-5 py-3.5 text-center shadow-[0_1px_2px_rgba(15,23,42,0.04),inset_0_1px_0_rgba(255,255,255,0.9)] transition duration-300 motion-safe:hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_12px_28px_-14px_rgba(15,23,42,0.22)] ${
                   isPending
                     ? "border-brand-200 bg-brand-50/60"
                     : celebrating
@@ -511,7 +525,8 @@ export default function HeroesWall() {
         </ol>
       )}
 
-      <p className="mt-6 text-center text-[11px] leading-relaxed text-slate-400">
+      <p className="mt-8 flex items-center justify-center gap-1.5 text-center text-[11px] leading-relaxed text-slate-400">
+        <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 shrink-0" fill="none" aria-hidden="true"><rect x="4" y="9" width="12" height="8" rx="2" stroke="currentColor" strokeWidth="1.7" /><path d="M6.5 9V7a3.5 3.5 0 0 1 7 0v2" stroke="currentColor" strokeWidth="1.7" /></svg>
         Full names shown with consent. Emails are never public.
       </p>
 
