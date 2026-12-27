@@ -17,7 +17,7 @@ export default function RegistrationForm() {
   const [state, setState] = useState<SubmitState>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  // Where the flying name chip launches from (centre of the form).
+  // Where the roller-coaster ride launches from (centre of the form).
   const launchRef = useRef<{ x: number; y: number } | null>(null);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
@@ -66,7 +66,7 @@ export default function RegistrationForm() {
       const name = fullName.trim().replace(/\s+/g, " ");
       setRegisteredName(name);
       setState("success");
-      // Send the name flying into the Founders Wall below.
+      // Send the name on its roller-coaster ride into the Founders Wall.
       window.dispatchEvent(
         new CustomEvent("regtrust:registered", {
           detail: {
@@ -84,7 +84,7 @@ export default function RegistrationForm() {
 
   async function handleShare() {
     const url = window.location.origin;
-    const text = `I'm on the RegTrust Founders Wall. I helped train AI to stop fake registrations. Join me and watch your name fly onto the wall too: ${url}`;
+    const text = `I'm on the RegTrust Founders Wall. I helped train AI to stop fake registrations. Join me and watch your name ride the roller coaster onto the wall too: ${url}`;
     if (navigator.share) {
       try {
         await navigator.share({ title: "RegTrust Founders Wall", text, url });
@@ -110,7 +110,7 @@ export default function RegistrationForm() {
           You&apos;re in, {registeredName}!
         </h2>
         <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-slate-500">
-          Thank you for participating. Watch your name fly into the{" "}
+          Thank you for participating. Watch your name ride the roller coaster into the{" "}
           <span className="font-semibold text-slate-700">Founders Wall</span>{" "}
           below — it stays there, in the order you joined.
         </p>

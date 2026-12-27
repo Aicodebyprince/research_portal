@@ -1,5 +1,27 @@
 # RegTrust Founders Wall — what changed & how to deploy
 
+**v4 (27 Dec 2026, Prince's call): simple name only + roller coaster.**
+Wall entries are now JUST the person's full name, centred in a clean
+pill — no initials avatar (no "PS"), no "Founder" label, no
+"First Founder", no crown. Everyone looks the same; order still puts
+the first registrant first. Phone: clean 1-column list. Laptop: grid,
+many names in one row (2 from 480px, 3 on `lg`, 4 on `xl`).
+
+The animation is a **roller coaster**: after Register and the brief
+"You're in, <Name>!", a glowing track line draws itself from the form
+down to the person's waiting (dashed) slot — lift hill, big S-curves,
+a full loop-the-loop, final swing — and the simple name pill rides the
+track like a coaster car: tilts with the slope (full 360° through the
+loop), slow on climbs, fast on drops, braking into the slot while the
+page scrolls following the ride. Landing is the crazy moment: the name
+stops exactly in its slot, track fades, confetti + sparkle explosion,
+expanding glow rings, slot bounce-pop and a gold shine sweep, then it
+settles clean. Total ride ~2.5s. JS `requestAnimationFrame` +
+SVG `getPointAtLength`, document-coordinate overlay via portal, no new
+deps. `prefers-reduced-motion`: scroll + highlight + celebration only.
+One consent checkbox, exact consent text, no numbers/counts/cap,
+API/data unchanged, no SQL to run.
+
 **v3 (27 Dec 2026): professional responsive polish.** Laptop/desktop
 uses the wide page column — founder cards in a grid (2 per row from
 480px, 3 on `lg`, 4 on `xl`), equal-height cards with initials
@@ -22,19 +44,13 @@ however many people register, all their names are on the wall.
   clearly includes, in bold: *"I also agree that my full name will be
   shown publicly on the RegTrust Founders Wall below."* (plus: email
   never shown publicly). There is no separate wall opt-in checkbox.
-- **Full name, no numbers.** No Founding-30 limit, no progress bar, no
-  spots left, no Hero numbers, no medals/ranks anywhere in the UI.
-  The first founder gets a 👑 "First Founder" tag; everyone gets a
-  "Founder" tag, initials avatar, and their full name.
-- **Killer animation (CSS/React only, no new deps).** On Register:
-  "You're in, <Full Name>! 🎉" success screen → a glowing name chip
-  pops out of the form with light trails → the page smooth-scrolls
-  down to the Founders Wall while fast-lane speed lines streak →
-  the chip races down and lands into its slot at the end of the list
-  → the entry glows/pulses with a sparkle burst, then settles.
-  `prefers-reduced-motion` skips the flight (scroll + highlight only).
-  If the wall fetch fails, the thank-you screen still shows and the
-  name is added optimistically, then reconciled with the server list.
+- **Simple full name only, no numbers.** No Founding-30 limit, no
+  progress bar, no spots left, no Hero numbers, no medals/ranks, no
+  initials, no labels anywhere in the UI (v4).
+- **Roller-coaster animation (v4, JS/CSS only, no new deps).** See the
+  v4 note at the top. If the wall fetch fails, the thank-you screen
+  still shows and the name is added optimistically, then reconciled
+  with the server list.
 - **Who appears.** Server-side: genuine public registrations get
   `show_on_wall = true` automatically. Lab/bot/duplicate task rows
   (`studyTask` other than genuine) are forced `false` and can never
@@ -79,8 +95,8 @@ No new environment variables. Existing ones stay:
 2. **Deploy the code** (push to `Aicodebyprince/research_portal`, let
    Vercel deploy). No env var changes.
 3. **Test:** open the portal → Founders Wall shows "Be the first name
-   on this wall" → register → "You're in!" → your name flies down and
-   lands in the wall with glow + sparkles. (Test registration is a real
+   on this wall" → register → "You're in!" → your name rides the roller
+   coaster and lands in the wall with confetti. (Test registration is a real
    row; deleting it in /admin removes it from the wall.)
 4. **Then invite people** with the simple message.
 
