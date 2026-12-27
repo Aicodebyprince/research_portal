@@ -168,11 +168,41 @@ select.field option {
   animation: founderPop 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Handwriting used while the pen writes a name into the wall */
+/* Handwriting used while the pen writes a name into the wall.
+   Caveat (next/font, self-hosted) renders identically sharp on every
+   device; system cursives are only a pre-font-load fallback. */
 .handwriting {
-  font-family: "Segoe Script", "Bradley Hand", "Apple Chancery",
-    "Comic Sans MS", cursive;
-  letter-spacing: 0.01em;
+  font-family: var(--font-handwriting), "Segoe Script", "Bradley Hand",
+    "Apple Chancery", cursive;
+  font-weight: 700;
+  letter-spacing: 0.005em;
+  /* Ink on paper: deep navy with the faintest warm edge, never blurry */
+  color: #172554;
+  text-shadow: 0 0 0.35px rgba(23, 37, 84, 0.35);
+}
+
+/* One character of the name being written — revealed by the pen tip */
+.write-char {
+  display: inline-block;
+  opacity: 0;
+  will-change: opacity, filter, transform;
+}
+
+/* Ink bead at the pen tip while writing */
+@keyframes penInkPulse {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.85; }
+  50% { transform: translate(-50%, -50%) scale(1.45); opacity: 0.55; }
+}
+.pen-ink-dot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #1d4ed8 0%, rgba(29, 78, 216, 0.55) 60%, rgba(29, 78, 216, 0) 78%);
+  animation: penInkPulse 0.55s ease-in-out infinite;
+  pointer-events: none;
 }
 
 /* Landing: slot settles gently (1.04 -> 1) with a soft gold glow pulse */
@@ -304,6 +334,7 @@ select.field option {
     opacity: 1;
     transform: none;
   }
+  .pen-ink-dot,
   .founder-pop,
   .founder-celebrate,
   .founder-ring,

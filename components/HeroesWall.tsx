@@ -51,45 +51,111 @@ function clamp(v: number, lo: number, hi: number): number {
   return Math.min(hi, Math.max(lo, v));
 }
 
-/** Premium fountain pen, tip at the local origin, body rising up-right. */
+/**
+ * Premium fountain pen (inline SVG, no dependency). The nib tip sits
+ * exactly at the local origin (0,0) so the writing code can place the
+ * tip precisely on the letter being written; the barrel rises up-right
+ * at a natural held angle. Sharp gold nib with slit + breather hole,
+ * navy lacquer barrel with a light stripe, gold bands and a clip.
+ */
 function PenMark() {
   return (
     <svg
-      viewBox="-6 -118 92 124"
-      className="-ml-[5px] -mt-[99px] h-[104px] w-[78px] overflow-visible drop-shadow-[0_14px_18px_rgba(15,23,42,0.35)]"
+      viewBox="-10 -116 92 124"
+      className="-ml-[9px] -mt-[106px] h-[113px] w-[84px] overflow-visible drop-shadow-[0_16px_20px_rgba(15,23,42,0.38)]"
       fill="none"
       aria-hidden="true"
     >
-      {/* Barrel */}
-      <path
-        d="M14 -34 L58 -104 Q62 -112 70 -108 L78 -104 Q84 -100 80 -92 L34 -24 Z"
-        fill="#0f172a"
-      />
-      <path
-        d="M22 -38 L62 -102"
-        stroke="rgba(255,255,255,0.22)"
-        strokeWidth="4"
-        strokeLinecap="round"
-      />
-      {/* Gold band */}
-      <path d="M12 -30 L36 -18 L31 -9 L8 -21 Z" fill="#f59e0b" />
-      {/* Nib */}
-      <path
-        d="M8 -21 L31 -9 L2 2 Q-2 3 -1 -2 Z"
-        fill="url(#pen-nib)"
-        stroke="#b45309"
-        strokeWidth="1"
-        strokeLinejoin="round"
-      />
-      <path d="M3 -1 L16 -12" stroke="#92400e" strokeWidth="1.4" strokeLinecap="round" />
-      <circle cx="17" cy="-13" r="1.8" fill="#92400e" />
       <defs>
-        <linearGradient id="pen-nib" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#fde68a" />
-          <stop offset="55%" stopColor="#f59e0b" />
+        <linearGradient id="pen-barrel" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0%" stopColor="#0b1226" />
+          <stop offset="38%" stopColor="#1e3a8a" />
+          <stop offset="62%" stopColor="#172554" />
+          <stop offset="100%" stopColor="#0f172a" />
+        </linearGradient>
+        <linearGradient id="pen-nib" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0%" stopColor="#b45309" />
+          <stop offset="34%" stopColor="#f59e0b" />
+          <stop offset="58%" stopColor="#fde68a" />
+          <stop offset="82%" stopColor="#f59e0b" />
           <stop offset="100%" stopColor="#d97706" />
         </linearGradient>
+        <linearGradient id="pen-gold" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0%" stopColor="#d97706" />
+          <stop offset="50%" stopColor="#fde68a" />
+          <stop offset="100%" stopColor="#b45309" />
+        </linearGradient>
       </defs>
+
+      {/* Barrel — navy lacquer, gently tapered, rounded cap end */}
+      <path
+        d="M16.5 -50.5 L50.8 -106.8 Q54 -112 59 -111.5 Q64.5 -111 67.2 -97.3 L35.5 -39.5 Z"
+        fill="url(#pen-barrel)"
+      />
+      {/* Lacquer light stripe */}
+      <path
+        d="M24 -52 L53 -101"
+        stroke="rgba(255,255,255,0.34)"
+        strokeWidth="3.4"
+        strokeLinecap="round"
+      />
+      <path
+        d="M29.5 -49.5 L56.5 -95"
+        stroke="rgba(147,197,253,0.20)"
+        strokeWidth="6"
+        strokeLinecap="round"
+      />
+      {/* Pocket clip */}
+      <path
+        d="M61.5 -104 L44 -72"
+        stroke="url(#pen-gold)"
+        strokeWidth="3.2"
+        strokeLinecap="round"
+      />
+      <circle cx="43.4" cy="-70.6" r="2.6" fill="#f59e0b" />
+      {/* Cap band */}
+      <path d="M47.6 -98.2 L64.8 -88.4 L62.6 -84.6 L45.4 -94.4 Z" fill="url(#pen-gold)" />
+
+      {/* Grip section */}
+      <path d="M8.3 -34.4 L16.9 -50.3 L35.1 -39.8 L25.7 -24.4 Z" fill="#111c38" />
+      <path
+        d="M14.5 -37.5 L21.5 -49"
+        stroke="rgba(255,255,255,0.18)"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+      />
+      {/* Gold ring between grip and barrel */}
+      <path d="M15.4 -53.2 L37 -40.8 L35.5 -37.6 L13.9 -50 Z" fill="url(#pen-gold)" />
+
+      {/* Nib — sharp point at the origin, curved shoulders */}
+      <path
+        d="M0 0 Q2.5 -20 7.5 -34.9 L26.5 -23.9 Q14 -12 0 0 Z"
+        fill="url(#pen-nib)"
+        stroke="#92400e"
+        strokeWidth="0.9"
+        strokeLinejoin="round"
+      />
+      {/* Nib engraving arcs */}
+      <path
+        d="M5.5 -16 Q11 -24 20 -25.5"
+        stroke="rgba(146,64,14,0.55)"
+        strokeWidth="1"
+        fill="none"
+        strokeLinecap="round"
+      />
+      <path
+        d="M4 -10.5 Q9 -17.5 16.5 -19.5"
+        stroke="rgba(146,64,14,0.4)"
+        strokeWidth="0.9"
+        fill="none"
+        strokeLinecap="round"
+      />
+      {/* Slit + breather hole */}
+      <path d="M0.6 -1.2 L11 -19" stroke="#78350f" strokeWidth="1.5" strokeLinecap="round" />
+      <circle cx="11.6" cy="-20.2" r="2.3" fill="#78350f" />
+      <circle cx="10.9" cy="-20.9" r="0.8" fill="#fde68a" />
+      {/* Ink sheen at the very tip */}
+      <circle cx="0" cy="0" r="1.7" fill="#1d4ed8" />
     </svg>
   );
 }
@@ -113,8 +179,8 @@ export default function HeroesWall() {
   const foundersRef = useRef<Founder[]>([]);
   const timersRef = useRef<Array<ReturnType<typeof setTimeout>>>([]);
   const rafRef = useRef<number | null>(null);
-  const writeTextRef = useRef<HTMLSpanElement>(null);
-  const writeInkRef = useRef<HTMLSpanElement>(null);
+  const writeCharsRef = useRef<Array<HTMLSpanElement | null>>([]);
+  const writeInkRef = useRef<SVGPathElement>(null);
   const penRef = useRef<HTMLDivElement>(null);
 
   const founders = wall?.founders ?? [];
@@ -147,75 +213,162 @@ export default function HeroesWall() {
   }, [load]);
 
   /**
-   * The pen writes the name into its slot: the handwriting reveal and
-   * the ink underline are synced to the pen tip, with a gentle bob
-   * like real handwriting strokes. Then the pen lifts away.
+   * The pen writes the name into its slot, letter by letter.
+   * Every character is measured in place; each one sharpens into view
+   * exactly as the pen tip passes it (blur -> crisp, tiny rise), with a
+   * natural handwriting rhythm — capitals and wide letters take a touch
+   * longer, spaces are a micro-pause with the pen lifted. The ink
+   * flourish underline draws in sync underneath. Then the pen lifts
+   * away with a small flourish and the crisp name settles.
    */
   const runPenWrite = useCallback(
     (index: number, name: string, onDone: () => void) => {
       const entry = entryRefs.current[index];
-      const text = writeTextRef.current;
-      const ink = writeInkRef.current;
       const pen = penRef.current;
-      if (!entry || !text || !pen) {
+      const ink = writeInkRef.current;
+      const nameChars = Array.from(name);
+      const chars = writeCharsRef.current
+        .slice(0, nameChars.length)
+        .filter((c): c is HTMLSpanElement => c !== null);
+      if (!entry || !pen || chars.length === 0) {
         onDone();
         return;
       }
       const entryRect = entry.getBoundingClientRect();
-      const textRect = text.getBoundingClientRect();
-      // Pen tip travel, relative to the slot.
-      const startX = textRect.left - entryRect.left - 2;
-      const endX = textRect.right - entryRect.left + 2;
-      const baseY = textRect.bottom - entryRect.top - 1;
-      const writeMs = clamp(1150 + name.length * 52, 1500, 2300);
-      const ENTER_MS = 420;
-      const LIFT_MS = 420;
+
+      // Measure every character where it will finally sit.
+      const glyphs = chars.map((el, i) => {
+        const r = el.getBoundingClientRect();
+        const ch = nameChars[i] ?? "";
+        const weight =
+          ch === " "
+            ? 0.55
+            : /[A-Z]/.test(ch)
+              ? 1.35
+              : /[mwMW]/.test(ch)
+                ? 1.25
+                : /[iljI.,'’|]/.test(ch)
+                  ? 0.6
+                  : 1;
+        return {
+          el,
+          ch,
+          left: r.left - entryRect.left,
+          right: r.right - entryRect.left,
+          baseY: r.bottom - entryRect.top - 3,
+          weight,
+        };
+      });
+      const totalWeight = glyphs.reduce((sum, g) => sum + g.weight, 0);
+      const writeMs = clamp(950 + nameChars.length * 66, 1500, 2600);
+      // Cumulative start/end time of each character's stroke.
+      let acc = 0;
+      const spans = glyphs.map((g) => {
+        const from = acc;
+        acc += (g.weight / totalWeight) * writeMs;
+        return { ...g, from, to: acc };
+      });
+
+      const first = spans[0];
+      const last = spans[spans.length - 1];
+      const ENTER_MS = 460;
+      const LIFT_MS = 480;
       const total = ENTER_MS + writeMs + LIFT_MS;
 
-      // Start hidden; reveal is driven frame by frame below.
-      text.style.clipPath = "inset(-30% 100% -30% 0)";
-      if (ink) ink.style.transform = "scaleX(0)";
+      // Start: every letter invisible, underline undrawn.
+      spans.forEach((g) => {
+        g.el.style.opacity = "0";
+        g.el.style.filter = "blur(3px)";
+        g.el.style.transform = "translateY(2px)";
+      });
+      if (ink) ink.style.strokeDashoffset = "100";
 
       let startedAt: number | null = null;
+      let rotation = -10;
       const frame = (now: number) => {
         if (startedAt === null) startedAt = now;
         const elapsed = now - startedAt;
+        let targetRotation = 0;
 
         if (elapsed < ENTER_MS) {
           // Pen glides in from up-right and settles at the first letter.
           const t = clamp(elapsed / ENTER_MS, 0, 1);
           const e = 1 - Math.pow(1 - t, 3);
-          const x = startX + 56 * (1 - e);
-          const y = baseY - 34 * (1 - e);
-          pen.style.transform = `translate(${x}px, ${y}px) rotate(${(-7 * (1 - e)).toFixed(2)}deg)`;
+          const x = first.left + 64 * (1 - e);
+          const y = first.baseY - 42 * (1 - e) - Math.sin(e * Math.PI) * 10;
+          targetRotation = -11 * (1 - e);
           pen.style.opacity = String(e);
+          pen.style.transform = `translate(${x}px, ${y}px) rotate(${rotation.toFixed(2)}deg)`;
         } else if (elapsed < ENTER_MS + writeMs) {
-          const t = clamp((elapsed - ENTER_MS) / writeMs, 0, 1);
-          // Smooth handwriting pace: gentle ease at both ends.
-          const e = t * t * (3 - 2 * t) * 0.25 + t * 0.75;
-          const x = startX + (endX - startX) * e;
-          // Bob like handwriting strokes, fading out at the end.
-          const bob =
-            Math.sin(e * Math.PI * Math.max(4, name.length * 0.9)) *
-            2.6 *
-            Math.sin(Math.PI * Math.min(1, t * 1.15));
-          pen.style.transform = `translate(${x}px, ${baseY + bob}px) rotate(${(bob * 0.9).toFixed(2)}deg)`;
+          const wt = elapsed - ENTER_MS;
+          // Which character is under the tip right now?
+          let current = spans.length - 1;
+          for (let i = 0; i < spans.length; i++) {
+            if (wt < spans[i].to) {
+              current = i;
+              break;
+            }
+          }
+          const g = spans[current];
+          const local = clamp((wt - g.from) / Math.max(1, g.to - g.from), 0, 1);
+          // Stroke easing: quick entry, gentle finish per letter.
+          const e = 1 - Math.pow(1 - local, 2.2);
+          const prev = spans[current - 1];
+          const fromX = prev ? prev.right : g.left;
+          const fromY = prev ? prev.baseY : g.baseY;
+          const newLine = prev !== undefined && Math.abs(g.baseY - prev.baseY) > 10;
+          const x = fromX + (g.right - fromX) * e;
+          // Bob like real strokes; lift higher over spaces / line breaks.
+          const lift =
+            Math.sin(local * Math.PI) *
+            (g.ch === " " ? 7 : newLine ? 16 : 2.8);
+          const y = fromY + (g.baseY - fromY) * e - lift;
+          targetRotation = clamp((g.baseY - fromY) * 0.12, -5, 5) - lift * 0.55;
           pen.style.opacity = "1";
-          text.style.clipPath = `inset(-30% ${((1 - e) * 100).toFixed(2)}% -30% 0)`;
-          if (ink) ink.style.transform = `scaleX(${e.toFixed(4)})`;
+          pen.style.transform = `translate(${x}px, ${y}px) rotate(${rotation.toFixed(2)}deg)`;
+
+          // Letters sharpen exactly as the tip passes them.
+          spans.forEach((s, i) => {
+            if (i < current) {
+              s.el.style.opacity = "1";
+              s.el.style.filter = "blur(0px)";
+              s.el.style.transform = "translateY(0px)";
+            } else if (i === current) {
+              const p = clamp(local * 1.35, 0, 1);
+              s.el.style.opacity = String(p);
+              s.el.style.filter = `blur(${((1 - p) * 3).toFixed(2)}px)`;
+              s.el.style.transform = `translateY(${((1 - p) * 2).toFixed(2)}px)`;
+            } else {
+              s.el.style.opacity = "0";
+            }
+          });
+          if (ink) {
+            ink.style.strokeDashoffset = String(
+              100 - clamp(wt / writeMs, 0, 1) * 100
+            );
+          }
         } else if (elapsed < total) {
-          // Finished: pen lifts away up-right and fades.
+          // Finished crisp; pen lifts away with a small flourish.
           const t = clamp((elapsed - ENTER_MS - writeMs) / LIFT_MS, 0, 1);
-          const e = t * t;
-          pen.style.transform = `translate(${endX + 64 * e}px, ${baseY - 52 * e}px) rotate(${(-9 * e).toFixed(2)}deg)`;
+          const e = t * t * (3 - 2 * t);
+          const x = last.right + 58 * e;
+          const y = last.baseY - 56 * e - Math.sin(e * Math.PI) * 14;
+          targetRotation = -13 * e;
           pen.style.opacity = String(1 - t);
-          text.style.clipPath = "inset(-30% 0% -30% 0)";
-          if (ink) ink.style.transform = "scaleX(1)";
+          pen.style.transform = `translate(${x}px, ${y}px) rotate(${rotation.toFixed(2)}deg)`;
+          spans.forEach((s) => {
+            s.el.style.opacity = "1";
+            s.el.style.filter = "blur(0px)";
+            s.el.style.transform = "translateY(0px)";
+          });
+          if (ink) ink.style.strokeDashoffset = "0";
         } else {
           rafRef.current = null;
           onDone();
           return;
         }
+        // Buttery rotation: ease toward the stroke direction each frame.
+        rotation += (targetRotation - rotation) * 0.16;
         rafRef.current = requestAnimationFrame(frame);
       };
       rafRef.current = requestAnimationFrame(frame);
@@ -397,14 +550,17 @@ export default function HeroesWall() {
                 <span
                   className={`block break-words font-semibold leading-snug text-slate-900 transition-opacity duration-300 [overflow-wrap:anywhere] ${
                     isPending
-                      ? "handwriting text-[19px] opacity-0"
-                      : "text-[15px] opacity-100"
+                      ? "handwriting text-[25px] leading-[1.05] opacity-0"
+                      : celebrating
+                        ? "handwriting text-[25px] leading-[1.05] opacity-100"
+                        : "text-[15px] opacity-100"
                   }`}
                 >
                   {f.name}
                 </span>
 
-                {/* Pen-writing layer: handwriting reveal + ink underline + pen */}
+                {/* Pen-writing layer: letter-by-letter handwriting,
+                    ink flourish underline, paper ruling line, pen */}
                 {isWriting && (
                   <>
                     <span
@@ -412,18 +568,48 @@ export default function HeroesWall() {
                       aria-hidden="true"
                     >
                       <span className="relative inline-block max-w-full">
-                        <span
-                          ref={writeTextRef}
-                          className="handwriting block break-words text-[19px] font-semibold leading-snug text-slate-900 [overflow-wrap:anywhere]"
-                          style={{ clipPath: "inset(-30% 100% -30% 0)" }}
-                        >
-                          {f.name}
+                        {/* Faint paper ruling line the name is written on */}
+                        <span className="absolute -bottom-[3px] left-0 h-px w-full bg-slate-300/50" />
+                        <span className="handwriting block break-words text-[25px] leading-[1.05] [overflow-wrap:anywhere]">
+                          {Array.from(f.name).map((ch, ci) => (
+                            <span
+                              key={ci}
+                              ref={(el) => {
+                                writeCharsRef.current[ci] = el;
+                              }}
+                              className="write-char"
+                            >
+                              {ch === " " ? "\u00A0" : ch}
+                            </span>
+                          ))}
                         </span>
-                        <span
-                          ref={writeInkRef}
-                          className="absolute -bottom-0.5 left-0 h-[2px] w-full origin-left rounded-full bg-gradient-to-r from-brand-600 via-brand-500 to-amber-500"
-                          style={{ transform: "scaleX(0)" }}
-                        />
+                        {/* Ink flourish: curved stroke drawn under the name */}
+                        <svg
+                          className="absolute -bottom-[5px] left-0 h-[9px] w-full overflow-visible"
+                          viewBox="0 0 100 9"
+                          preserveAspectRatio="none"
+                          aria-hidden="true"
+                        >
+                          <defs>
+                            <linearGradient id="ink-flourish" x1="0" y1="0" x2="1" y2="0">
+                              <stop offset="0%" stopColor="#f59e0b" />
+                              <stop offset="45%" stopColor="#d97706" />
+                              <stop offset="100%" stopColor="#2563eb" />
+                            </linearGradient>
+                          </defs>
+                          <path
+                            ref={writeInkRef}
+                            d="M1 5.5 C 28 1.5, 62 8.5, 99 3.5"
+                            fill="none"
+                            stroke="url(#ink-flourish)"
+                            strokeWidth="2.4"
+                            strokeLinecap="round"
+                            vectorEffect="non-scaling-stroke"
+                            pathLength={100}
+                            strokeDasharray={100}
+                            strokeDashoffset={100}
+                          />
+                        </svg>
                       </span>
                     </span>
                     <div
@@ -433,6 +619,7 @@ export default function HeroesWall() {
                       aria-hidden="true"
                     >
                       <PenMark />
+                      <span className="pen-ink-dot" />
                     </div>
                   </>
                 )}

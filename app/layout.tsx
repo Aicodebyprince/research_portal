@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Fraunces } from "next/font/google";
+import { Inter, Fraunces, Caveat } from "next/font/google";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], display: "swap" });
@@ -8,6 +8,15 @@ const serif = Fraunces({
   display: "swap",
   variable: "--font-serif",
   weight: ["400", "500", "600", "700"],
+});
+// Real handwriting on every device (self-hosted by Next at build time) —
+// used only for the pen-writing moment on the Founders Wall. Caveat at
+// 700 is sharp and legible, like premium ink on paper.
+const handwriting = Caveat({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-handwriting",
+  weight: ["600", "700"],
 });
 
 export const metadata: Metadata = {
@@ -35,7 +44,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className={`${inter.className} ${serif.variable} paper-bg min-h-screen`}>
+      <body className={`${inter.className} ${serif.variable} ${handwriting.variable} paper-bg min-h-screen`}>
         {children}
       </body>
     </html>

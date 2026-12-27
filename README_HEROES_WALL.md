@@ -1,5 +1,24 @@
 # RegTrust Founders Wall — what changed & how to deploy
 
+**v8 (27 Dec 2026, Prince's call): writing sharper + perfect.**
+Real handwriting font on every device: Caveat 600/700 via
+next/font/google (self-hosted at build, CSS var --font-handwriting),
+replacing system cursive fallbacks. Letter-by-letter writing: each
+character is measured in place and sharpens into view (blur -> crisp,
+tiny rise) exactly as the pen tip passes it, with natural rhythm
+(capitals/wide letters slower, spaces a lifted micro-pause, line
+breaks arced over). Premium detailed fountain pen SVG (sharp gold
+nib, slit + breather hole, navy lacquer barrel, clip, gold bands,
+ink bead at tip), rotation eased to stroke direction, entrance and
+lift-off flourish. Ink underline is now a curved gold->blue SVG
+flourish stroke drawn in sync over a faint paper ruling line. Name
+stays in sharp handwriting through the celebrate moment, then settles
+to the clean wall font; slot reserves handwriting metrics so no jump.
+No new npm dependency. Unchanged: flowing name rows, simple names,
+no star/"first name" wording, compact zoom layout, one consent
+checkbox exact text, no autocomplete, API/data/logic untouched,
+reduced-motion/failure fallbacks.
+
 **v7 (27 Dec 2026, Prince's call): pen writes the name + zoom-proof
 phone + names in rows.** (1) Compact small-viewport layout for phones
 with big display zoom/font scaling (320–420px effective width): clamp()
