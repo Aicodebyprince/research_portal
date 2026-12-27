@@ -1,5 +1,25 @@
 # RegTrust Founders Wall — what changed & how to deploy
 
+**v7 (27 Dec 2026, Prince's call): pen writes the name + zoom-proof
+phone + names in rows.** (1) Compact small-viewport layout for phones
+with big display zoom/font scaling (320–420px effective width): clamp()
+headlines, tighter hero/pills/form/wall/section spacing, smaller
+eyebrow/inputs/button via a max-width:420px media query, text-size-adjust
+guard — name + email + consent + Register fit with minimal scroll,
+nothing clipped; normal phone/laptop look unchanged. (2) Wall is now
+ROWS of names (flex-wrap, natural widths, centred, registration order
+left-to-right) like a handwritten list — many per row on laptop,
+wrapping rows on phone; no grid cards, no one-per-row list. (3) Empty
+state: star logo removed, "Be the first name" removed — now "Your name
+belongs here". (4) Animation: glide replaced by a premium navy/gold
+fountain pen that comes in after Register, page scrolls to the wall,
+and the pen WRITES the name into its place (handwriting reveal +
+ink underline synced to pen tip, gentle stroke bob, ~1.5–2.3s by name
+length), lifts away, soft gold glow/shine settles it. Copy updated
+(glide → pen writes). Unchanged: one consent checkbox exact text,
+simple names only, no initials/labels/crown/numbers, no autocomplete,
+API/data/SQL/logic untouched. Reduced-motion: scroll + highlight only.
+
 **v6 (27 Dec 2026, Prince's call): 10/10 professional & clean whole-page
 polish.** Visual only — no logic/API/data/SQL change, exact consent text,
 one checkbox, simple names only, v5 no-flip glide kept. Design system

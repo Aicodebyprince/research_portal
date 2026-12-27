@@ -99,16 +99,16 @@ export default function HomePage() {
   const topRef = useRef<HTMLDivElement>(null);
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-5 pb-14 pt-6 sm:px-8 sm:pt-8 lg:px-10">
+    <main className="mx-auto w-full max-w-6xl px-4 pb-10 pt-4 sm:px-8 sm:pb-14 sm:pt-8 lg:px-10">
       {/* ——— Header ——— */}
-      <header className="rise flex items-center justify-between gap-4 border-b border-slate-900/10 pb-6">
+      <header className="rise flex items-center justify-between gap-3 border-b border-slate-900/10 pb-4 sm:gap-4 sm:pb-6">
         <div className="flex items-center gap-3">
-          <ShieldMark />
+          <ShieldMark className="h-8 w-8 shrink-0 sm:h-9 sm:w-9" />
           <div>
-            <p className="text-[17px] font-bold leading-tight tracking-tight text-slate-900">
+            <p className="text-[15px] font-bold leading-tight tracking-tight text-slate-900 sm:text-[17px]">
               RegTrust
             </p>
-            <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-slate-500">
+            <p className="text-[9px] font-medium uppercase tracking-[0.18em] text-slate-500 sm:text-[10px] sm:tracking-[0.22em]">
               Registration Research
             </p>
           </div>
@@ -121,49 +121,49 @@ export default function HomePage() {
             </span>
             Study open · MSc Computer Science
           </span>
-          <a href="/admin" className="btn-quiet !min-h-[2.75rem] !px-4 text-xs font-semibold">
+          <a href="/admin" className="btn-quiet !min-h-[2.75rem] shrink-0 !px-3 text-[11px] font-semibold sm:!px-4 sm:text-xs">
             Researcher access
           </a>
         </div>
       </header>
 
       {/* ——— FORM FIRST ——— */}
-      <section ref={topRef} id="register" className="mx-auto mt-12 max-w-lg scroll-mt-8 sm:mt-16">
+      <section ref={topRef} id="register" className="mx-auto mt-7 max-w-lg scroll-mt-8 sm:mt-16">
         <div className="rise rise-1 flex items-center justify-center gap-3">
           <span aria-hidden="true" className="h-px w-8 bg-gradient-to-r from-transparent to-brand-300" />
           <p className="eyebrow">Research Study · Registration Behavior</p>
           <span aria-hidden="true" className="h-px w-8 bg-gradient-to-l from-transparent to-brand-300" />
         </div>
-        <h1 className="font-serif-display rise rise-2 mt-4 text-center text-4xl font-semibold leading-[1.08] tracking-tight text-slate-900 sm:text-5xl">
+        <h1 className="font-serif-display rise rise-2 mt-3 text-center text-[clamp(1.8rem,8.5vw,3rem)] font-semibold leading-[1.08] tracking-tight text-slate-900 sm:mt-4">
           Participate in the study
         </h1>
-        <p className="rise rise-2 mx-auto mt-4 max-w-md text-center text-[15px] leading-relaxed text-slate-500">
+        <p className="rise rise-2 mx-auto mt-3 max-w-md text-center text-sm leading-relaxed text-slate-500 sm:mt-4 sm:text-[15px]">
           Under a minute to complete. No account, no spam — your data helps protect
           real users from fake registrations.
         </p>
-        <ul className="rise rise-3 mt-6 flex flex-wrap items-center justify-center gap-2 text-xs font-medium text-slate-600" aria-label="Study assurances">
+        <ul className="rise rise-3 mt-4 flex flex-wrap items-center justify-center gap-1.5 text-[11px] font-medium text-slate-600 sm:mt-6 sm:gap-2 sm:text-xs" aria-label="Study assurances">
           {["Under a minute", "Email never public", "MSc Computer Science research"].map((t) => (
-            <li key={t} className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/85 px-3 py-1.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+            <li key={t} className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/85 px-2.5 py-1 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:px-3 sm:py-1.5">
               <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 text-emerald-600" fill="none" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
               {t}
             </li>
           ))}
         </ul>
 
-        <div className="rise rise-3 mt-8">
+        <div className="rise rise-3 mt-5 sm:mt-8">
           <RegistrationForm />
         </div>
       </section>
 
       {/* ——— Founders Wall ———
-          Wider than the form column on laptop/desktop so many founder
-          cards sit in one row; full-width and clean on phone. */}
-      <section className="mx-auto mt-14 w-full sm:mt-20">
+          Wider than the form column on laptop/desktop; names flow in
+          rows like a handwritten list, wrapping on phone. */}
+      <section className="mx-auto mt-10 w-full sm:mt-20">
         <HeroesWall />
       </section>
 
       {/* ——— How it works ——— */}
-      <section className="reveal mt-20">
+      <section className="reveal mt-12 sm:mt-20">
         <div className="flex items-baseline justify-between border-b border-slate-200 pb-3">
           <h2 className="font-serif-display text-2xl font-semibold text-slate-900 sm:text-3xl">
             How it works
@@ -174,7 +174,7 @@ export default function HomePage() {
         </div>
         <div className="mt-6 grid gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 sm:grid-cols-3">
           {STEPS.map((s) => (
-            <div key={s.n} className="bg-white p-6 transition duration-300 hover:bg-slate-50/80 sm:p-7">
+            <div key={s.n} className="bg-white p-5 transition duration-300 hover:bg-slate-50/80 sm:p-7">
               <p className="font-serif-display text-sm font-semibold tracking-wide text-amber-600">{s.n}</p>
               <p className="mt-2.5 text-base font-bold tracking-tight text-slate-900">{s.title}</p>
               <p className="mt-1.5 text-sm leading-relaxed text-slate-500">{s.desc}</p>
@@ -184,7 +184,7 @@ export default function HomePage() {
       </section>
 
       {/* ——— What we capture ——— */}
-      <section className="reveal mt-16">
+      <section className="reveal mt-10 sm:mt-16">
         <div className="flex items-baseline justify-between border-b border-slate-200 pb-3">
           <h2 className="font-serif-display text-2xl font-semibold text-slate-900 sm:text-3xl">
             What we capture
@@ -207,8 +207,8 @@ export default function HomePage() {
       </section>
 
       {/* ——— Promises + researcher ——— */}
-      <section className="reveal mt-16 grid gap-6 lg:grid-cols-[1.1fr_1fr]">
-        <div className="card rounded-3xl p-6 sm:p-8">
+      <section className="reveal mt-10 grid gap-5 sm:mt-16 sm:gap-6 lg:grid-cols-[1.1fr_1fr]">
+        <div className="card rounded-3xl p-5 sm:p-8">
           <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-brand-600">
             Our commitments
           </p>
@@ -229,7 +229,7 @@ export default function HomePage() {
 
         <div className="flex flex-col gap-6">
           <ResearchBanner />
-          <div className="card flex items-center gap-4 rounded-3xl p-6">
+          <div className="card flex items-center gap-3.5 rounded-3xl p-5 sm:gap-4 sm:p-6">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-slate-900 to-brand-700 text-sm font-bold tracking-wide text-white shadow-[0_10px_20px_-10px_rgba(15,23,42,0.6)]" aria-hidden="true">
               PS
             </div>
@@ -248,7 +248,7 @@ export default function HomePage() {
       </section>
 
       {/* ——— Footer ——— */}
-      <footer className="mt-24 flex flex-col items-center gap-2.5 border-t border-slate-900/10 pb-2 pt-10 text-center">
+      <footer className="mt-14 flex flex-col items-center gap-2.5 border-t border-slate-900/10 pb-2 pt-8 text-center sm:mt-24 sm:pt-10">
         <ShieldMark className="h-7 w-7 opacity-80" />
         <p className="text-sm font-medium text-slate-600">
           RegTrust — studying registration behavior to protect real users.

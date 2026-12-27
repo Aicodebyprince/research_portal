@@ -17,7 +17,7 @@ export default function RegistrationForm() {
   const [state, setState] = useState<SubmitState>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  // Where the name glide launches from (centre of the form).
+  // Where registration happened (centre of the form).
   const launchRef = useRef<{ x: number; y: number } | null>(null);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
@@ -66,7 +66,7 @@ export default function RegistrationForm() {
       const name = fullName.trim().replace(/\s+/g, " ");
       setRegisteredName(name);
       setState("success");
-      // Send the name gliding into the Founders Wall.
+      // Let the pen write the name into the Founders Wall.
       window.dispatchEvent(
         new CustomEvent("regtrust:registered", {
           detail: {
@@ -84,7 +84,7 @@ export default function RegistrationForm() {
 
   async function handleShare() {
     const url = window.location.origin;
-    const text = `I'm on the RegTrust Founders Wall. I helped train AI to stop fake registrations. Join me and watch your name glide onto the wall too: ${url}`;
+    const text = `I'm on the RegTrust Founders Wall. I helped train AI to stop fake registrations. Join me and watch the pen write your name onto the wall too: ${url}`;
     if (navigator.share) {
       try {
         await navigator.share({ title: "RegTrust Founders Wall", text, url });
@@ -102,15 +102,15 @@ export default function RegistrationForm() {
 
   if (state === "success") {
     return (
-      <div className="card-strong rounded-[1.75rem] p-8 text-center sm:p-10" role="status">
-        <div className="founder-pop mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 ring-1 ring-emerald-200" aria-hidden="true">
+      <div className="card-strong rounded-[1.75rem] p-6 text-center sm:p-10" role="status">
+        <div className="founder-pop mx-auto flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full bg-emerald-50 ring-1 ring-emerald-200" aria-hidden="true">
           <svg viewBox="0 0 24 24" className="h-6 w-6 text-emerald-700" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </div>
-        <h2 className="font-serif-display mt-5 break-words text-2xl font-semibold tracking-tight text-slate-900 [overflow-wrap:anywhere] sm:text-3xl">
+        <h2 className="font-serif-display mt-4 break-words text-[clamp(1.35rem,6vw,1.875rem)] sm:mt-5 font-semibold tracking-tight text-slate-900 [overflow-wrap:anywhere] sm:text-3xl">
           You&apos;re in, {registeredName}!
         </h2>
         <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-slate-500">
-          Thank you for participating. Watch your name glide into the{" "}
+          Thank you for participating. Watch the pen write your name into the{" "}
           <span className="font-semibold text-slate-700">Founders Wall</span>{" "}
           below — it stays there, in the order you joined.
         </p>
@@ -123,7 +123,7 @@ export default function RegistrationForm() {
             Share with friends →
           </button>
           <p className="mt-2 text-[11px] text-slate-400">
-            Invite a friend to land on the Founders Wall too.
+            Invite a friend to get their name written on the Founders Wall too.
           </p>
         </div>
       </div>
@@ -133,12 +133,12 @@ export default function RegistrationForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="card-strong rounded-[1.75rem] p-6 sm:p-8"
+      className="card-strong rounded-[1.75rem] p-5 sm:p-8"
       aria-label="Research registration form"
     >
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h2 className="font-serif-display text-[22px] font-semibold tracking-tight text-slate-900">
+          <h2 className="font-serif-display text-xl font-semibold tracking-tight text-slate-900 sm:text-[22px]">
             Create your account
           </h2>
           <p className="mt-1 text-[13px] leading-relaxed text-slate-500">
@@ -150,7 +150,7 @@ export default function RegistrationForm() {
         </span>
       </div>
 
-      <div className="mt-6 space-y-4">
+      <div className="mt-5 space-y-3.5 sm:mt-6 sm:space-y-4">
         <div>
           <label htmlFor="fullName" className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
             Full Name
@@ -162,7 +162,7 @@ export default function RegistrationForm() {
             required
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
-            className="field mt-2"
+            className="field mt-1.5 sm:mt-2"
             placeholder="Your full name"
             autoCapitalize="words"
             spellCheck={false}
@@ -185,7 +185,7 @@ export default function RegistrationForm() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="field mt-2"
+            className="field mt-1.5 sm:mt-2"
             placeholder="you@example.com"
             inputMode="email"
             autoCapitalize="none"
@@ -199,7 +199,7 @@ export default function RegistrationForm() {
         </div>
 
         {/* The ONE checkbox: research consent + Founders Wall name display. */}
-        <label className="flex cursor-pointer items-start gap-3.5 rounded-2xl border border-slate-200 bg-slate-50/80 p-4 transition duration-200 hover:border-slate-300 has-[:checked]:border-brand-300 has-[:checked]:bg-brand-50/70 has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-brand-500/15 sm:p-5">
+        <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50/80 p-3.5 transition duration-200 hover:border-slate-300 has-[:checked]:border-brand-300 has-[:checked]:bg-brand-50/70 has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-brand-500/15 sm:gap-3.5 sm:p-5">
           <input
             id="consent"
             type="checkbox"
@@ -207,7 +207,7 @@ export default function RegistrationForm() {
             onChange={(e) => setConsentGiven(e.target.checked)}
             className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded-md border-slate-300 accent-brand-600"
           />
-          <span className="text-[13px] leading-relaxed text-slate-600">
+          <span className="text-[12.5px] leading-relaxed text-slate-600 sm:text-[13px]">
             I consent to having my registration behavior, device and network
             context data collected and used for MSc Computer Science research
             on registration security and user behavior.{" "}
